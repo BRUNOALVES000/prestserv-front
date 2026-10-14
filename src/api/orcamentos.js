@@ -119,3 +119,37 @@ export async function reprovarOrcamento(id, dados) {
 
   return response.data;
 }
+
+export async function buscarPreviaReativacao(id) {
+  const response = await api.get(
+    `/orcamentos/${id}/previa-reativacao/`
+  );
+
+  return response.data;
+}
+
+export async function reativarOrcamento(id, dados) {
+  const response = await api.post(
+    `/orcamentos/${id}/reativar/`,
+    dados
+  );
+
+  return response.data;
+}
+
+export async function aprovarOrcamentoReprovado(id, dados) {
+  const response = await api.post(
+    `/orcamentos/${id}/aprovar-reprovado/`,
+    dados
+  );
+
+  return response.data;
+}
+
+export async function buscarHistoricoOrcamento(id) {
+  const response = await api.get(
+    `/orcamentos/${id}/historico/`
+  );
+
+  return response.data;
+}
