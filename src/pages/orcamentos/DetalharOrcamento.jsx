@@ -2,10 +2,16 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { listarColaboradores } from "../../api/colaboradores";
-import { buscarOrcamento, reatribuirAvaliador } from "../../api/orcamentos";
+import {
+  buscarOrcamento,
+  reatribuirAvaliador,
+  reativarOrcamento,
+  aprovarOrcamentoReprovado,
+} from "../../api/orcamentos";
 import ModalReatribuicaoAvaliador from "../../components/orcamentos/ModalReatribuicaoAvaliador";
 import ModalEnvioOrcamento from "../../components/orcamentos/ModalEnvioOrcamento";
 import ModalDecisaoOrcamento from "../../components/orcamentos/ModalDecisaoOrcamento";
+import ModalReativacaoOrcamento from "../../components/orcamentos/ModalReativacaoOrcamento";
 import {
   visualizarPdfOrcamento,
   baixarPdfDoOrcamento,
@@ -643,6 +649,10 @@ export default function DetalharOrcamento() {
     setErroAcao,
   ] = useState(null);
 
+  const [sucessoAcao, setSucessoAcao] = useState(null);
+
+  const [tipoReativacao, setTipoReativacao] = useState(null);
+
 
   useEffect(() => {
     let montado = true;
@@ -711,6 +721,8 @@ export default function DetalharOrcamento() {
         null
       );
 
+      setSucessoAcao(null);
+
       setAcaoDocumento(
         "VISUALIZAR"
       );
@@ -746,6 +758,8 @@ export default function DetalharOrcamento() {
         null
       );
 
+      setSucessoAcao(null);
+
       setAcaoDocumento(
         "BAIXAR"
       );
@@ -778,6 +792,8 @@ export default function DetalharOrcamento() {
       setErroAcao(
         null
       );
+
+      setSucessoAcao(null);
 
       setCarregandoAvaliadores(
         true
@@ -974,6 +990,8 @@ export default function DetalharOrcamento() {
 
 
   function abrirAprovacao() {
+    setSucessoAcao(null);
+
     setModoDecisao(
       "APROVAR"
     );
@@ -985,6 +1003,8 @@ export default function DetalharOrcamento() {
 
 
   function abrirReprovacao() {
+    setSucessoAcao(null);
+
     setModoDecisao(
       "REPROVAR"
     );
@@ -1050,6 +1070,45 @@ export default function DetalharOrcamento() {
               .descricao_motivo_reprovacao ||
             "",
         })
+      );
+    }
+
+    return resultado;
+  }
+
+  function abrirReativacao(tipo) {
+    setErroAcao(null);
+    setSucessoAcao(null);
+    setTipoReativacao(tipo);
+  }
+
+  /*
+   * As respostas da reativação e da aprovação de um reprovado trazem
+   * só id, status e detail, então o detalhe é recarregado. Se o
+   * recarregamento falhar, os dados antigos ficam como estão, sem
+   * misturar com a resposta, e só o aviso é exibido.
+   */
+  async function confirmarReativacao({ motivo }) {
+    const acao =
+      tipoReativacao === "APROVAR_REPROVADO"
+        ? aprovarOrcamentoReprovado
+        : reativarOrcamento;
+
+    const resultado = await acao(orcamento.id, { motivo });
+
+    try {
+      const dadosAtualizados = await buscarOrcamento(orcamento.id);
+
+      setOrcamento(dadosAtualizados);
+      setSucessoAcao(resultado?.detail || null);
+    } catch (error) {
+      console.error(
+        "Ação concluída, mas não foi possível recarregar o orçamento:",
+        error,
+      );
+
+      setErroAcao(
+        "A operação foi concluída, mas não foi possível recarregar os dados do orçamento. Atualize a página.",
       );
     }
 
@@ -1164,6 +1223,12 @@ export default function DetalharOrcamento() {
   const podeRegistrarEnvio =
     orcamento.status ===
     "A_ENVIAR";
+
+  const podeReativar =
+    ["A_ENVIAR", "AGUARDANDO_APROVACAO"].includes(orcamento.status) &&
+    orcamento.esta_vencido === true;
+
+  const podeAprovarReprovado = orcamento.status === "REPROVADO";
 
   const statusClasse =
     STATUS_ORCAMENTO_CLASSE[
@@ -1297,6 +1362,14 @@ export default function DetalharOrcamento() {
         onConfirmar={confirmarDecisao}
         orcamento={orcamento}
         modoInicial={modoDecisao || "ESCOLHER"}
+      />
+
+      <ModalReativacaoOrcamento
+        estaAberto={tipoReativacao !== null}
+        onFechar={() => setTipoReativacao(null)}
+        onConfirmar={confirmarReativacao}
+        orcamento={orcamento}
+        tipo={tipoReativacao}
       />
 
       <div className="max-w-4xl mx-auto bg-white border border-gray-300 shadow-xl rounded-lg mt-6 overflow-hidden">
@@ -1539,11 +1612,13 @@ export default function DetalharOrcamento() {
             {podeRegistrarEnvio && (
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  setSucessoAcao(null);
+
                   setModalEnvioAberto(
                     true
-                  )
-                }
+                  );
+                }}
                 disabled={
                   orcamento.esta_vencido
                 }
@@ -1616,6 +1691,54 @@ export default function DetalharOrcamento() {
                 </svg>
               </button>
             )}
+
+            {podeReativar && (
+              <button
+                type="button"
+                onClick={() => abrirReativacao("REATIVAR")}
+                title="Reativar orçamento"
+                className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-full transition-colors focus:bg-blue-100 focus:outline-none flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                  stroke="currentColor"
+                  className="size-6"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M16.023 9.348h4.992V4.356m-2.61 14.038A9 9 0 1 1 21 12"
+                  />
+                </svg>
+              </button>
+            )}
+
+            {podeAprovarReprovado && (
+              <button
+                type="button"
+                onClick={() => abrirReativacao("APROVAR_REPROVADO")}
+                title="Aprovar (cliente voltou atrás)"
+                className="p-2 text-green-600 hover:text-green-800 hover:bg-green-100 rounded-full transition-colors focus:bg-green-100 focus:outline-none flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                  stroke="currentColor"
+                  className="size-6"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6.633 10.25c.806 0 1.533-.446 2.031-1.08a9.041 9.041 0 0 1 2.861-2.4c.723-.384 1.35-.956 1.653-1.715a4.498 4.498 0 0 0 .322-1.672V2.75a.75.75 0 0 1 .75-.75 2.25 2.25 0 0 1 2.25 2.25c0 1.152-.26 2.243-.723 3.218-.266.558.107 1.282.725 1.282m0 0h3.126c1.026 0 1.945.694 2.054 1.715.045.422.068.85.068 1.285a11.95 11.95 0 0 1-2.649 7.521c-.388.482-.987.729-1.605.729H13.48c-.483 0-.964-.078-1.423-.23l-3.114-1.04a4.501 4.501 0 0 0-1.423-.23H5.904m10.598-9.75H14.25M5.904 18.5c.083.205.173.405.27.602.197.4-.078.898-.523.898h-.908c-.889 0-1.713-.518-1.972-1.368a12 12 0 0 1-.521-3.507c0-1.553.295-3.036.831-4.398C3.387 9.953 4.167 9.5 5 9.5h1.053c.472 0 .745.556.5.96a8.958 8.958 0 0 0-1.302 4.665c0 1.194.232 2.333.654 3.375Z"
+                  />
+                </svg>
+              </button>
+            )}
           </div>
         </div>
 
@@ -1624,6 +1747,34 @@ export default function DetalharOrcamento() {
             <p className="text-sm font-medium text-red-700">
               {erroAcao}
             </p>
+          </div>
+        )}
+
+        {sucessoAcao && (
+          <div className="mx-6 mt-4 bg-green-50 border-l-4 border-green-500 p-4 rounded-md shadow-sm text-sm font-bold text-green-800 flex justify-between">
+            <span>{sucessoAcao}</span>
+
+            <button
+              type="button"
+              onClick={() => setSucessoAcao(null)}
+              className="text-green-700 hover:text-green-900 shrink-0"
+              title="Fechar mensagem"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className="size-6"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                />
+              </svg>
+            </button>
           </div>
         )}
 
