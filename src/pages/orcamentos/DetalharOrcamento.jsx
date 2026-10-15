@@ -12,6 +12,7 @@ import ModalReatribuicaoAvaliador from "../../components/orcamentos/ModalReatrib
 import ModalEnvioOrcamento from "../../components/orcamentos/ModalEnvioOrcamento";
 import ModalDecisaoOrcamento from "../../components/orcamentos/ModalDecisaoOrcamento";
 import ModalReativacaoOrcamento from "../../components/orcamentos/ModalReativacaoOrcamento";
+import HistoricoOrcamento from "../../components/orcamentos/HistoricoOrcamento";
 import {
   visualizarPdfOrcamento,
   baixarPdfDoOrcamento,
@@ -652,6 +653,8 @@ export default function DetalharOrcamento() {
   const [sucessoAcao, setSucessoAcao] = useState(null);
 
   const [tipoReativacao, setTipoReativacao] = useState(null);
+
+  const [abaAtiva, setAbaAtiva] = useState("DETALHES");
 
 
   useEffect(() => {
@@ -1778,7 +1781,34 @@ export default function DetalharOrcamento() {
           </div>
         )}
 
-        <div className="p-6 space-y-8">
+        {/* Abas */}
+        <div className="flex gap-6 px-6 border-b border-gray-300">
+          <button
+            type="button"
+            onClick={() => setAbaAtiva("DETALHES")}
+            className={`py-3 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+              abaAtiva === "DETALHES"
+                ? "border-blue-500 text-blue-600"
+                : "border-transparent text-gray-500 hover:text-gray-800"
+            }`}
+          >
+            Detalhes
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAbaAtiva("HISTORICO")}
+            className={`py-3 text-sm font-semibold border-b-2 -mb-px transition-colors ${
+              abaAtiva === "HISTORICO"
+                ? "border-blue-500 text-blue-600"
+                : "border-transparent text-gray-500 hover:text-gray-800"
+            }`}
+          >
+            Histórico
+          </button>
+        </div>
+
+        <div className={abaAtiva === "DETALHES" ? "p-6 space-y-8" : "hidden"}>
           {/* Dados do orçamento */}
           <section>
             <h2 className="text-lg font-semibold border-b border-gray-400 pb-2 mb-4 text-gray-700">
@@ -2411,6 +2441,12 @@ export default function DetalharOrcamento() {
             </section>
           )}
         </div>
+
+        {abaAtiva === "HISTORICO" && (
+          <div className="p-6">
+            <HistoricoOrcamento orcamento={orcamento} />
+          </div>
+        )}
       </div>
     </>
   );

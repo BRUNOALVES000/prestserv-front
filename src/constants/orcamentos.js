@@ -24,3 +24,26 @@ export const AVISO_REATIVACAO_LABEL = {
   SERVICO_INATIVO: "Serviço inativo no catálogo: preço mantido",
   SERVICO_INCOMPATIVEL: "Serviço alterado no catálogo, tipo ou unidade: preço mantido",
 };
+
+export const FORMA_ENVIO_LABEL = {
+  EMAIL: "E-mail",
+  MANUAL: "Manual",
+};
+
+export const MOTIVO_REPROVACAO_LABEL = {
+  PRECO: "Preço",
+  PRAZO: "Prazo",
+  CONCORRENTE: "Concorrente",
+  DESISTENCIA: "Desistência",
+  OUTRO: "Outro",
+};
+
+export const ACAO_HISTORICO_LABEL = {
+  CRIACAO: "Criação",
+  AVANCO: "Avanço de etapa",
+  REATRIBUICAO_AVALIADOR: "Reatribuição de avaliador",
+  ENVIO: "Envio",
+  DECISAO: "Decisão",
+  REATIVACAO: "Reativação",
+  APROVACAO_APOS_REPROVACAO: "Aprovação após reprovação",
+};
