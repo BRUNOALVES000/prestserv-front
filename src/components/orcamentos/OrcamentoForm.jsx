@@ -779,9 +779,7 @@ export default function OrcamentoForm({
     return () => {
       montado = false;
     };
-  }, [
-    defaultValues?.cliente,
-  ]);
+  }, [defaultValues?.cliente, defaultValues?.endereco_cliente, setValue]);
 
 
   /*
