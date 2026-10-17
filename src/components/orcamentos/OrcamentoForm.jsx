@@ -34,6 +34,8 @@ import {
   ModalRascunho,
 } from "./ModalRascunho";
 
+import ModalCadastroCliente from "./ModalCadastroCliente";
+
 import {
   TIPO_PRECO_SERVICO,
   TIPO_PRECO_SERVICO_LABEL,
@@ -545,6 +547,12 @@ export default function OrcamentoForm({
   ] = useState(false);
 
 
+  /*
+   * Controle do cadastro rápido de cliente.
+   */
+  const [modalClienteAberto, setModalClienteAberto] = useState(false);
+
+
   const clienteId =
     watch(
       "cliente"
@@ -779,30 +787,38 @@ export default function OrcamentoForm({
     return () => {
       montado = false;
     };
-  }, [
-    defaultValues?.cliente,
-  ]);
+  }, [defaultValues?.cliente, defaultValues?.endereco_cliente, setValue]);
 
 
   /*
-   * Opções exibidas pelo React Select.
+   * Opções de todos os clientes, inclusive os inativos.
    */
-  const opcoesClientes =
-    useMemo(() => {
-      return clientes.map(
-        (cliente) => ({
-          value:
-            cliente.id,
+  const opcoesClientes = useMemo(() => {
+    return clientes.map((cliente) => {
+      const ativo = cliente.ativo !== false;
+      const rotulo = cliente.telefone
+        ? `${cliente.nome} - ${cliente.telefone}`
+        : cliente.nome;
 
-          label:
-            cliente.telefone
-              ? `${cliente.nome} - ${cliente.telefone}`
-              : cliente.nome,
-        })
-      );
-    }, [
-      clientes,
-    ]);
+      return {
+        value: cliente.id,
+        label: ativo ? rotulo : `${rotulo} (inativo)`,
+        ativo,
+      };
+    });
+  }, [clientes]);
+
+
+  /*
+   * A busca só oferece clientes ativos, porque a API recusa
+   * orçamento com cliente inativo. As opções de inativos ficam em
+   * opcoesClientes para mostrar o cliente de um rascunho que foi
+   * inativado depois. O filtro mantém os mesmos objetos, e assim a
+   * busca abre no cliente selecionado.
+   */
+  const opcoesClientesAtivos = useMemo(() => {
+    return opcoesClientes.filter((opcao) => opcao.ativo);
+  }, [opcoesClientes]);
 
 
   /*
@@ -830,6 +846,9 @@ export default function OrcamentoForm({
       opcoesClientes,
       clienteId,
     ]);
+
+
+  const clienteInativo = opcaoClienteSelecionada?.ativo === false;
 
 
   const enderecosCliente =
@@ -957,6 +976,43 @@ export default function OrcamentoForm({
         false
       );
     }
+  }
+
+
+  function abrirCadastroCliente() {
+    setModalClienteAberto(true);
+  }
+
+
+  function fecharCadastroCliente() {
+    setModalClienteAberto(false);
+  }
+
+
+  /*
+   * Cliente cadastrado pelo modal. Ele entra na lista com os mesmos
+   * campos da listagem de clientes e já fica selecionado. Os
+   * endereços vêm na resposta da criação; com um único endereço, ele
+   * já é o local de execução. Roda dentro do envio do formulário de
+   * cliente, por isso só atualiza estado.
+   */
+  function selecionarClienteCadastrado(cliente) {
+    const { id, nome, telefone, ativo } = cliente;
+    const enderecos = Array.isArray(cliente.enderecos) ? cliente.enderecos : [];
+    const enderecoExecucao = enderecos.length === 1 ? enderecos[0].id : "";
+
+    setClientes((clientesAtuais) => [
+      ...clientesAtuais,
+      { id, nome, telefone, ativo },
+    ]);
+
+    setClienteDetalhado(cliente);
+    setErroServidor(null);
+
+    setValue("cliente", id, { shouldDirty: true });
+    setValue("endereco_cliente", enderecoExecucao, { shouldDirty: true });
+
+    fecharCadastroCliente();
   }
 
 
@@ -1435,6 +1491,13 @@ export default function OrcamentoForm({
       />
 
 
+      <ModalCadastroCliente
+        estaAberto={modalClienteAberto}
+        onFechar={fecharCadastroCliente}
+        onCadastrado={selecionarClienteCadastrado}
+      />
+
+
       <form
         onSubmit={
           handleSubmit(
@@ -1565,25 +1628,47 @@ export default function OrcamentoForm({
                 Cliente
               </label>
 
-              <SelectPesquisa
-                options={
-                  opcoesClientes
-                }
-                value={
-                  opcaoClienteSelecionada
-                }
-                onChange={
-                  selecionarCliente
-                }
-                isDisabled={
-                  carregandoOpcoes ||
-                  salvando
-                }
-                isLoading={
-                  carregandoOpcoes
-                }
-                placeholder="Buscar por nome ou telefone..."
-              />
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  title="Cadastrar cliente"
+                  onClick={abrirCadastroCliente}
+                  disabled={carregandoOpcoes || carregandoEnderecos || salvando}
+                  className="flex shrink-0 items-center justify-center w-[38px] h-[38px] bg-green-600 text-white rounded hover:bg-green-700 shadow-sm transition-all focus:outline-none focus:bg-green-700 focus:ring-1 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2.5}
+                    stroke="currentColor"
+                    className="size-6"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M12 4.5v15m7.5-7.5h-15"
+                    />
+                  </svg>
+                </button>
+
+                <div className="flex-1 min-w-0">
+                  <SelectPesquisa
+                    options={opcoesClientesAtivos}
+                    value={opcaoClienteSelecionada}
+                    onChange={selecionarCliente}
+                    isDisabled={carregandoOpcoes || salvando}
+                    isLoading={carregandoOpcoes}
+                    placeholder="Buscar por nome ou telefone..."
+                  />
+                </div>
+              </div>
+
+              {clienteInativo && (
+                <p className="text-xs text-amber-700 mt-1">
+                  Cliente inativo. Selecione outro cliente para salvar o orçamento.
+                </p>
+              )}
 
               <p className="text-xs text-gray-500 mt-1">
                 Obrigatório para concluir o orçamento.

@@ -66,7 +66,13 @@ const ufs = [
   "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"
 ];
 
-export default function ClienteForm({ onSubmit, defaultValues, modoEdicao = false }) {
+export default function ClienteForm({
+  onSubmit,
+  defaultValues,
+  modoEdicao = false,
+  onSalvo,
+  onCancelar,
+}) {
   const navigate = useNavigate();
   const [erroServidor, setErroServidor] = useState(null);
 
@@ -165,6 +171,14 @@ export default function ClienteForm({ onSubmit, defaultValues, modoEdicao = fals
       const clienteSalvo = await onSubmit(payload);
       const idDestino = clienteSalvo?.id ?? defaultValues?.id;
       if (!idDestino) throw new Error("Servidor não retornou id do cliente.");
+
+      // Fora das telas de cliente, quem usa o formulário decide o que fazer
+      // depois de salvar.
+      if (onSalvo) {
+        onSalvo(clienteSalvo);
+        return;
+      }
+
       navigate(`/clientes/${idDestino}`);
     } catch (error) {
       console.error("Erro ao salvar cliente:", error);
@@ -546,12 +560,23 @@ export default function ClienteForm({ onSubmit, defaultValues, modoEdicao = fals
 
       {/* Botão */}
       <div className="flex justify-end gap-2">
+        {onCancelar ? (
+          <button
+            type="button"
+            onClick={onCancelar}
+            disabled={isSubmitting}
+            className="px-4 py-2 border border-gray-300 bg-gray-200 text-gray-500 rounded hover:bg-gray-300 transition-colors flex items-center justify-center text-sm font-medium outline-none focus:bg-gray-300 focus:ring-2 focus:ring-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Cancelar
+          </button>
+        ) : (
           <Link
             to={modoEdicao && defaultValues.id ? `/clientes/${defaultValues.id}` : "/clientes"}
             className="px-4 py-2 border border-gray-300 bg-gray-200 text-gray-500 rounded hover:bg-gray-300 transition-colors flex items-center justify-center text-sm font-medium outline-none focus:bg-gray-300 focus:ring-2 focus:ring-gray-200"
           >
             Cancelar
           </Link>
+        )}
 
         <button
           type="submit"
