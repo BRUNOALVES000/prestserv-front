@@ -791,24 +791,34 @@ export default function OrcamentoForm({
 
 
   /*
-   * Opções exibidas pelo React Select.
+   * Opções de todos os clientes, inclusive os inativos.
    */
-  const opcoesClientes =
-    useMemo(() => {
-      return clientes.map(
-        (cliente) => ({
-          value:
-            cliente.id,
+  const opcoesClientes = useMemo(() => {
+    return clientes.map((cliente) => {
+      const ativo = cliente.ativo !== false;
+      const rotulo = cliente.telefone
+        ? `${cliente.nome} - ${cliente.telefone}`
+        : cliente.nome;
 
-          label:
-            cliente.telefone
-              ? `${cliente.nome} - ${cliente.telefone}`
-              : cliente.nome,
-        })
-      );
-    }, [
-      clientes,
-    ]);
+      return {
+        value: cliente.id,
+        label: ativo ? rotulo : `${rotulo} (inativo)`,
+        ativo,
+      };
+    });
+  }, [clientes]);
+
+
+  /*
+   * A busca só oferece clientes ativos, porque a API recusa
+   * orçamento com cliente inativo. As opções de inativos ficam em
+   * opcoesClientes para mostrar o cliente de um rascunho que foi
+   * inativado depois. O filtro mantém os mesmos objetos, e assim a
+   * busca abre no cliente selecionado.
+   */
+  const opcoesClientesAtivos = useMemo(() => {
+    return opcoesClientes.filter((opcao) => opcao.ativo);
+  }, [opcoesClientes]);
 
 
   /*
@@ -836,6 +846,9 @@ export default function OrcamentoForm({
       opcoesClientes,
       clienteId,
     ]);
+
+
+  const clienteInativo = opcaoClienteSelecionada?.ativo === false;
 
 
   const enderecosCliente =
@@ -1641,7 +1654,7 @@ export default function OrcamentoForm({
 
                 <div className="flex-1 min-w-0">
                   <SelectPesquisa
-                    options={opcoesClientes}
+                    options={opcoesClientesAtivos}
                     value={opcaoClienteSelecionada}
                     onChange={selecionarCliente}
                     isDisabled={carregandoOpcoes || salvando}
@@ -1650,6 +1663,12 @@ export default function OrcamentoForm({
                   />
                 </div>
               </div>
+
+              {clienteInativo && (
+                <p className="text-xs text-amber-700 mt-1">
+                  Cliente inativo. Selecione outro cliente para salvar o orçamento.
+                </p>
+              )}
 
               <p className="text-xs text-gray-500 mt-1">
                 Obrigatório para concluir o orçamento.
