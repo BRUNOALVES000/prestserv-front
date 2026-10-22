@@ -75,6 +75,17 @@ export const CONFIRMACAO_ACAO_ORDEM_SERVICO = {
     cor: "verde",
     mensagemErroPadrao: "Não foi possível continuar a ordem de serviço.",
   },
+
+  CONCLUIR: {
+    titulo: "Concluir ordem de serviço",
+    pergunta: "Confirma a conclusão desta ordem de serviço?",
+    detalhe:
+      "A Conclusão é salva com o texto do formulário. Depois disso, nada mais pode ser alterado.",
+    textoBotao: "Concluir",
+    textoBotaoEnviando: "Concluindo...",
+    cor: "verde",
+    mensagemErroPadrao: "Não foi possível concluir a ordem de serviço.",
+  },
 };
 
 export const ACAO_HISTORICO_ORDEM_SERVICO_LABEL = {

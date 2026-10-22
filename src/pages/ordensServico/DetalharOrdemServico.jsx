@@ -78,6 +78,8 @@ export default function DetalharOrdemServico() {
   const [resultado, setResultado] = useState(null);
   const [abaAtiva, setAbaAtiva] = useState("DETALHES");
   const [modalAberto, setModalAberto] = useState(null);
+  const [dadosAcao, setDadosAcao] = useState(null);
+  const [versaoConclusao, setVersaoConclusao] = useState(0);
   const [erroAcao, setErroAcao] = useState(null);
   const [sucessoAcao, setSucessoAcao] = useState(null);
   const [recarregarAoFechar, setRecarregarAoFechar] = useState(false);
@@ -169,14 +171,19 @@ export default function DetalharOrdemServico() {
     return resposta;
   }
 
-  function abrirAcao(tipo) {
+  /*
+   * Os dados vêm só no concluir: o texto da Conclusão, que é salvo antes.
+   */
+  function abrirAcao(tipo, dados = null) {
     setErroAcao(null);
     setSucessoAcao(null);
+    setDadosAcao(dados);
     setModalAberto(tipo);
   }
 
   function fecharModal() {
     setModalAberto(null);
+    setDadosAcao(null);
 
     if (recarregarAoFechar) {
       setRecarregarAoFechar(false);
@@ -250,8 +257,10 @@ export default function DetalharOrdemServico() {
       <ModaisAcaoOrdemServico
         acao={modalAberto}
         ordemServico={ordemServico}
+        dadosAcao={dadosAcao}
         onFechar={fecharModal}
         executarAcao={executarAcao}
+        onConclusaoSalva={() => setVersaoConclusao((versao) => versao + 1)}
       />
 
       <div className="max-w-4xl mx-auto bg-white border border-gray-300 shadow-xl rounded-lg mt-6 overflow-hidden">
@@ -299,6 +308,10 @@ export default function DetalharOrdemServico() {
           </button>
         </div>
 
+        {/*
+         * A aba Detalhes continua montada quando escondida, para não
+         * perder o texto digitado na Conclusão ao trocar de aba.
+         */}
         <div className={abaAtiva === "DETALHES" ? "p-6 space-y-8" : "hidden"}>
           <SecaoDadosOrdemServico ordemServico={ordemServico} />
 
@@ -314,10 +327,19 @@ export default function DetalharOrdemServico() {
             />
           )}
 
+          {/*
+           * A chave muda quando a edição da Conclusão começa ou termina
+           * (conclusão, cancelamento ou troca de técnico). Pausar e
+           * continuar não a mudam, e o texto não salvo fica no formulário.
+           */}
           {iniciada && (
             <SecaoConclusaoOrdemServico
-              key={ordemServico.id}
+              key={`${ordemServico.id}-${acoes.editarConclusao}`}
               ordemServicoId={ordemServico.id}
+              versao={versaoConclusao}
+              podeEditar={acoes.editarConclusao}
+              podeConcluir={acoes.concluir}
+              onConcluir={(dados) => abrirAcao("CONCLUIR", dados)}
             />
           )}
 
