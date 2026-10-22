@@ -24,6 +24,7 @@ import DetalharOrcamento from "../pages/orcamentos/DetalharOrcamento";
 import EditarRascunhoOrcamento from "../pages/orcamentos/EditarRascunhoOrcamento";
 import AvaliacaoTecnicaOrcamento from "../pages/orcamentos/AvaliacaoTecnicaOrcamento";
 import PrecificacaoOrcamento from "../pages/orcamentos/PrecificacaoOrcamento";
+import ListaOrdensServico from "../pages/ordensServico/ListaOrdensServico";
 import DetalharOrdemServico from "../pages/ordensServico/DetalharOrdemServico";
 
 export default function AppRoutes() {
@@ -53,6 +54,7 @@ export default function AppRoutes() {
           <Route path="orcamentos/:id/definicao-tecnica" element={<DefinicaoTecnicaOrcamento />} />
           <Route path="orcamentos/:id/avaliacao-tecnica" element={<AvaliacaoTecnicaOrcamento />} />
           <Route path="orcamentos/:id/precificacao" element={ <PrecificacaoOrcamento />} />
+          <Route path="ordens-servico" element={<ListaOrdensServico />} />
           <Route path="ordens-servico/:id" element={<DetalharOrdemServico />} />
         </Route>
       </Route>

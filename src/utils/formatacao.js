@@ -73,6 +73,18 @@ export function formatarQuantidade(valor) {
 }
 
 /*
+ * Texto sem acentos e em maiúsculas, para a busca das listas não
+ * diferenciar "João" de "joao".
+ */
+export function normalizarTextoComparacao(valor) {
+  return String(valor || "")
+    .trim()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toUpperCase();
+}
+
+/*
  * Duração em horas e minutos a partir de um total de segundos, como
  * "1 h 5 min". Os segundos que não completam um minuto são descartados.
  */
