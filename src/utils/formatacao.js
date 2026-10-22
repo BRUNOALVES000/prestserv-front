@@ -73,6 +73,19 @@ export function formatarQuantidade(valor) {
 }
 
 /*
+ * Data de hoje no fuso do navegador, no formato dos campos de data
+ * (YYYY-MM-DD).
+ */
+export function obterDataAtualLocal() {
+  const agora = new Date();
+  const ano = agora.getFullYear();
+  const mes = String(agora.getMonth() + 1).padStart(2, "0");
+  const dia = String(agora.getDate()).padStart(2, "0");
+
+  return `${ano}-${mes}-${dia}`;
+}
+
+/*
  * Texto sem acentos e em maiúsculas, para a busca das listas não
  * diferenciar "João" de "joao".
  */

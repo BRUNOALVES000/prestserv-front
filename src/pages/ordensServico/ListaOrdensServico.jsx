@@ -1,8 +1,13 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
-import { listarOrdensServico } from "../../api/ordensServico";
+import { useAuth } from "../../contexts/AuthContext";
+import {
+  definirOrdemServico,
+  listarOrdensServico,
+} from "../../api/ordensServico";
 import CaixaMensagem from "../../components/comum/CaixaMensagem";
 import TabelaOrdensServico from "../../components/ordensServico/TabelaOrdensServico";
+import ModalDefinicaoOrdemServico from "../../components/ordensServico/ModalDefinicaoOrdemServico";
 import {
   STATUS_EM_ABERTO,
   STATUS_ENCERRADOS,
@@ -12,6 +17,9 @@ import { normalizarTextoComparacao } from "../../utils/formatacao";
 
 const MENSAGEM_ERRO_CARREGAMENTO =
   "Não foi possível carregar a lista de ordens de serviço.";
+
+const MENSAGEM_ERRO_RECARGA =
+  "A operação foi concluída, mas não foi possível atualizar a lista. Atualize a página.";
 
 /*
  * O filtro abre em "Em aberto". Depois vêm os status, um a um, as
@@ -44,11 +52,19 @@ function correspondeAoFiltro(ordemServico, filtro) {
 }
 
 export default function ListaOrdensServico() {
+  const { usuario } = useAuth();
+
   const [ordensServico, setOrdensServico] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erroCarregamento, setErroCarregamento] = useState(null);
   const [busca, setBusca] = useState("");
   const [filtroStatus, setFiltroStatus] = useState("EM_ABERTO");
+  const [acaoAberta, setAcaoAberta] = useState(null);
+  const [erroAcao, setErroAcao] = useState(null);
+  const [sucessoAcao, setSucessoAcao] = useState(null);
+  const [recarregarAoFechar, setRecarregarAoFechar] = useState(false);
+
+  const mensagensRef = useRef(null);
 
   /*
    * O estado só muda quando a resposta chega. Se a tela for fechada
@@ -82,6 +98,84 @@ export default function ListaOrdensServico() {
   }, []);
 
   /*
+   * Quem agiu num cartão no fim da lista, no celular, não veria a
+   * mensagem no topo.
+   */
+  useEffect(() => {
+    if (sucessoAcao || erroAcao) {
+      mensagensRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    }
+  }, [sucessoAcao, erroAcao]);
+
+  /*
+   * Depois de uma ação, a lista inteira é buscada de novo, sem voltar a
+   * "Carregando": a ação muda o status e pode mudar a ordem da API. O
+   * filtro, a busca e a rolagem continuam como estavam.
+   */
+  async function recarregarLista(aposSucesso) {
+    try {
+      const dados = await listarOrdensServico();
+
+      setOrdensServico(Array.isArray(dados) ? dados : []);
+
+      return true;
+    } catch (error) {
+      console.error("Erro ao atualizar a lista de ordens de serviço:", error);
+
+      if (aposSucesso) {
+        setErroAcao(MENSAGEM_ERRO_RECARGA);
+      }
+
+      return false;
+    }
+  }
+
+  /*
+   * No erro, o modal mostra a mensagem, e a lista é atualizada quando ele
+   * fecha, porque outro usuário pode ter mudado a ordem de serviço.
+   */
+  async function executarAcao(chamada) {
+    setErroAcao(null);
+    setSucessoAcao(null);
+
+    let resposta;
+
+    try {
+      resposta = await chamada();
+    } catch (error) {
+      setRecarregarAoFechar(true);
+
+      throw error;
+    }
+
+    setRecarregarAoFechar(false);
+
+    if (await recarregarLista(true)) {
+      setSucessoAcao(resposta?.detail || null);
+    }
+
+    return resposta;
+  }
+
+  function abrirAcao(ordemServico, tipo) {
+    setErroAcao(null);
+    setSucessoAcao(null);
+    setAcaoAberta({ tipo, ordemServico });
+  }
+
+  function fecharAcao() {
+    setAcaoAberta(null);
+
+    if (recarregarAoFechar) {
+      setRecarregarAoFechar(false);
+      recarregarLista(false);
+    }
+  }
+
+  /*
    * A ordem é a da API: as em aberto primeiro, na ordem de atendimento.
    * O filtro e a busca só escolhem quais aparecem.
    */
@@ -105,6 +199,18 @@ export default function ListaOrdensServico() {
 
   return (
     <div className="space-y-4">
+      <ModalDefinicaoOrdemServico
+        estaAberto={acaoAberta?.tipo === "DEFINIR"}
+        modo="DEFINIR"
+        ordemServico={acaoAberta?.ordemServico}
+        onFechar={fecharAcao}
+        onConfirmar={(dados) =>
+          executarAcao(() =>
+            definirOrdemServico(acaoAberta.ordemServico.id, dados),
+          )
+        }
+      />
+
       <h1 className="text-2xl font-bold mb-2">Ordens de serviço</h1>
 
       <div className="flex flex-col sm:flex-row gap-2">
@@ -165,6 +271,21 @@ export default function ListaOrdensServico() {
         </div>
       </div>
 
+      {(erroAcao || sucessoAcao) && (
+        <div ref={mensagensRef} className="space-y-2">
+          {erroAcao && <CaixaMensagem>{erroAcao}</CaixaMensagem>}
+
+          {sucessoAcao && (
+            <CaixaMensagem
+              tipo="sucesso"
+              onFechar={() => setSucessoAcao(null)}
+            >
+              {sucessoAcao}
+            </CaixaMensagem>
+          )}
+        </div>
+      )}
+
       {/*
        * Quando a carga falha, só a mensagem aparece: sem "nenhuma
        * encontrada" e sem o total, que dariam a lista como vazia.
@@ -180,7 +301,11 @@ export default function ListaOrdensServico() {
           Nenhuma ordem de serviço encontrada.
         </div>
       ) : (
-        <TabelaOrdensServico ordensServico={ordensFiltradas} />
+        <TabelaOrdensServico
+          ordensServico={ordensFiltradas}
+          usuario={usuario}
+          onAcao={abrirAcao}
+        />
       )}
 
       {!carregando && !erroCarregamento && (

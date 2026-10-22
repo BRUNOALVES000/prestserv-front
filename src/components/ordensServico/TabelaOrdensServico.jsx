@@ -10,6 +10,19 @@ import {
   STATUS_ORDEM_SERVICO_LABEL,
 } from "../../constants/ordensServico";
 import { formatarData } from "../../utils/formatacao";
+import { obterAcaoPrincipal } from "../../utils/ordemServicoAcoes";
+
+/*
+ * Botão da ação principal do status, ao lado do ícone de detalhes. Só
+ * aparece para quem pode fazê-la.
+ */
+const BOTAO_ACAO_PRINCIPAL = {
+  DEFINIR: {
+    titulo: "Definir ordem de serviço",
+    classe:
+      "p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-100 rounded-full transition-colors focus:bg-yellow-100 focus:outline-none flex justify-center items-center",
+  },
+};
 
 /*
  * O selo do status e, nas ordens de serviço em aberto, o de urgente.
@@ -31,7 +44,10 @@ function SelosOrdemServico({ ordemServico }) {
   );
 }
 
-function AcoesOrdemServico({ ordemServico }) {
+function AcoesOrdemServico({ ordemServico, usuario, onAcao }) {
+  const acaoPrincipal = obterAcaoPrincipal(ordemServico, usuario);
+  const botao = BOTAO_ACAO_PRINCIPAL[acaoPrincipal];
+
   return (
     <div className="flex items-center justify-end xl:justify-center gap-2">
       <Link
@@ -42,6 +58,18 @@ function AcoesOrdemServico({ ordemServico }) {
       >
         <IconeAcaoOrdemServico acao="DETALHES" />
       </Link>
+
+      {botao && (
+        <button
+          type="button"
+          onClick={() => onAcao(ordemServico, acaoPrincipal)}
+          title={botao.titulo}
+          aria-label={`${botao.titulo} Nº ${ordemServico.id}`}
+          className={botao.classe}
+        >
+          <IconeAcaoOrdemServico acao={acaoPrincipal} />
+        </button>
+      )}
     </div>
   );
 }
@@ -50,7 +78,11 @@ function AcoesOrdemServico({ ordemServico }) {
  * Cartões até 1280 px de largura e tabela a partir disso. Com a barra
  * lateral aberta, telas menores não comportam as colunas da tabela.
  */
-export default function TabelaOrdensServico({ ordensServico }) {
+export default function TabelaOrdensServico({
+  ordensServico,
+  usuario,
+  onAcao,
+}) {
   return (
     <>
       <ul className="space-y-3 xl:hidden">
@@ -79,7 +111,11 @@ export default function TabelaOrdensServico({ ordensServico }) {
             </div>
 
             <div className="mt-3">
-              <AcoesOrdemServico ordemServico={ordemServico} />
+              <AcoesOrdemServico
+                ordemServico={ordemServico}
+                usuario={usuario}
+                onAcao={onAcao}
+              />
             </div>
           </li>
         ))}
@@ -150,7 +186,11 @@ export default function TabelaOrdensServico({ ordensServico }) {
                 </td>
 
                 <td className="px-4 py-3">
-                  <AcoesOrdemServico ordemServico={ordemServico} />
+                  <AcoesOrdemServico
+                    ordemServico={ordemServico}
+                    usuario={usuario}
+                    onAcao={onAcao}
+                  />
                 </td>
               </tr>
             ))}

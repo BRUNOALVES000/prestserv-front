@@ -1,10 +1,15 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { useAuth } from "../../contexts/AuthContext";
 import {
   buscarHistoricoOrdemServico,
   buscarOrdemServico,
+  cancelarOrdemServico,
+  definirOrdemServico,
+  redefinirOrdemServico,
 } from "../../api/ordensServico";
+import CaixaMensagem from "../../components/comum/CaixaMensagem";
 import CabecalhoOrdemServico from "../../components/ordensServico/CabecalhoOrdemServico";
 import SecaoDadosOrdemServico from "../../components/ordensServico/SecaoDadosOrdemServico";
 import SecaoDefinicaoOrdemServico from "../../components/ordensServico/SecaoDefinicaoOrdemServico";
@@ -13,10 +18,19 @@ import SecaoConclusaoOrdemServico from "../../components/ordensServico/SecaoConc
 import SecaoCancelamentoOrdemServico from "../../components/ordensServico/SecaoCancelamentoOrdemServico";
 import HistoricoOrdemServico from "../../components/ordensServico/HistoricoOrdemServico";
 import IconeAcaoOrdemServico from "../../components/ordensServico/IconeAcaoOrdemServico";
-import { obterMensagemErroOrdemServico } from "../../utils/ordemServicoAcoes";
+import ModalDefinicaoOrdemServico from "../../components/ordensServico/ModalDefinicaoOrdemServico";
+import ModalCancelamentoOrdemServico from "../../components/ordensServico/ModalCancelamentoOrdemServico";
+import {
+  obterAcaoPrincipal,
+  obterAcoesDisponiveis,
+  obterMensagemErroOrdemServico,
+} from "../../utils/ordemServicoAcoes";
 
 const MENSAGEM_ERRO_CARREGAMENTO =
   "Não foi possível carregar os dados da ordem de serviço.";
+
+const MENSAGEM_ERRO_RECARGA =
+  "A operação foi concluída, mas não foi possível recarregar os dados da ordem de serviço. Atualize a página.";
 
 /*
  * Busca o detalhe e o histórico juntos. Sem o detalhe, a tela não abre;
@@ -59,6 +73,7 @@ function classeAba(ativa) {
 
 export default function DetalharOrdemServico() {
   const { id } = useParams();
+  const { usuario } = useAuth();
 
   /*
    * O resultado guarda o id buscado. Ao trocar de ordem de serviço pelo
@@ -66,6 +81,12 @@ export default function DetalharOrdemServico() {
    */
   const [resultado, setResultado] = useState(null);
   const [abaAtiva, setAbaAtiva] = useState("DETALHES");
+  const [modalAberto, setModalAberto] = useState(null);
+  const [erroAcao, setErroAcao] = useState(null);
+  const [sucessoAcao, setSucessoAcao] = useState(null);
+  const [recarregarAoFechar, setRecarregarAoFechar] = useState(false);
+
+  const mensagensRef = useRef(null);
 
   useEffect(() => {
     let ativo = true;
@@ -88,6 +109,84 @@ export default function DetalharOrdemServico() {
       ativo = false;
     };
   }, [id]);
+
+  /*
+   * Quem agiu no fim da página, no celular, não veria a mensagem no topo.
+   */
+  useEffect(() => {
+    if (sucessoAcao || erroAcao) {
+      mensagensRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    }
+  }, [sucessoAcao, erroAcao]);
+
+  /*
+   * Recarrega sem voltar a "Carregando": se falhar, os dados ficam como
+   * estão. Depois de uma ação concluída, a falha vira um aviso.
+   */
+  async function recarregar(aposSucesso) {
+    try {
+      const dados = await carregarOrdemServico(id);
+
+      setResultado({ id, ...dados, erroCarregamento: null });
+
+      return true;
+    } catch (error) {
+      console.error("Erro ao recarregar a ordem de serviço:", error);
+
+      if (aposSucesso) {
+        setErroAcao(MENSAGEM_ERRO_RECARGA);
+      }
+
+      return false;
+    }
+  }
+
+  /*
+   * Executa a ação de um modal. No sucesso, recarrega o detalhe e mostra a
+   * mensagem da API. No erro, o modal mostra a mensagem, e a tela é
+   * recarregada quando ele fecha, porque outro usuário pode ter mudado a
+   * ordem de serviço.
+   */
+  async function executarAcao(chamada) {
+    setErroAcao(null);
+    setSucessoAcao(null);
+
+    let resposta;
+
+    try {
+      resposta = await chamada();
+    } catch (error) {
+      setRecarregarAoFechar(true);
+
+      throw error;
+    }
+
+    setRecarregarAoFechar(false);
+
+    if (await recarregar(true)) {
+      setSucessoAcao(resposta?.detail || null);
+    }
+
+    return resposta;
+  }
+
+  function abrirAcao(tipo) {
+    setErroAcao(null);
+    setSucessoAcao(null);
+    setModalAberto(tipo);
+  }
+
+  function fecharModal() {
+    setModalAberto(null);
+
+    if (recarregarAoFechar) {
+      setRecarregarAoFechar(false);
+      recarregar(false);
+    }
+  }
 
   const atual = resultado?.id === id ? resultado : null;
 
@@ -147,65 +246,115 @@ export default function DetalharOrdemServico() {
 
   const { ordemServico, historico, erroHistorico } = atual;
   const iniciada = Boolean(ordemServico.iniciado_em);
+  const acoes = obterAcoesDisponiveis(ordemServico, usuario);
+  const acaoPrincipal = obterAcaoPrincipal(ordemServico, usuario);
 
   return (
-    <div className="max-w-4xl mx-auto bg-white border border-gray-300 shadow-xl rounded-lg mt-6 overflow-hidden">
-      <CabecalhoOrdemServico ordemServico={ordemServico} />
+    <>
+      <ModalDefinicaoOrdemServico
+        estaAberto={modalAberto === "DEFINIR" || modalAberto === "REDEFINIR"}
+        modo={modalAberto}
+        ordemServico={ordemServico}
+        onFechar={fecharModal}
+        onConfirmar={(dados) =>
+          executarAcao(() =>
+            modalAberto === "REDEFINIR"
+              ? redefinirOrdemServico(ordemServico.id, dados)
+              : definirOrdemServico(ordemServico.id, dados),
+          )
+        }
+      />
 
-      {/* Abas */}
-      <div className="flex gap-6 px-6 border-b border-gray-300">
-        <button
-          type="button"
-          onClick={() => setAbaAtiva("DETALHES")}
-          className={classeAba(abaAtiva === "DETALHES")}
-        >
-          Detalhes
-        </button>
+      <ModalCancelamentoOrdemServico
+        estaAberto={modalAberto === "CANCELAR"}
+        ordemServico={ordemServico}
+        onFechar={fecharModal}
+        onConfirmar={(dados) =>
+          executarAcao(() => cancelarOrdemServico(ordemServico.id, dados))
+        }
+      />
 
-        <button
-          type="button"
-          onClick={() => setAbaAtiva("HISTORICO")}
-          className={classeAba(abaAtiva === "HISTORICO")}
-        >
-          Histórico
-        </button>
-      </div>
+      <div className="max-w-4xl mx-auto bg-white border border-gray-300 shadow-xl rounded-lg mt-6 overflow-hidden">
+        <CabecalhoOrdemServico
+          ordemServico={ordemServico}
+          acoes={acoes}
+          acaoPrincipal={acaoPrincipal}
+          onAcao={abrirAcao}
+        />
 
-      <div className={abaAtiva === "DETALHES" ? "p-6 space-y-8" : "hidden"}>
-        <SecaoDadosOrdemServico ordemServico={ordemServico} />
+        {(erroAcao || sucessoAcao) && (
+          <div ref={mensagensRef}>
+            {erroAcao && (
+              <CaixaMensagem className="mx-6 mt-4">{erroAcao}</CaixaMensagem>
+            )}
 
-        {ordemServico.definido_em && (
-          <SecaoDefinicaoOrdemServico ordemServico={ordemServico} />
+            {sucessoAcao && (
+              <CaixaMensagem
+                tipo="sucesso"
+                className="mx-6 mt-4"
+                onFechar={() => setSucessoAcao(null)}
+              >
+                {sucessoAcao}
+              </CaixaMensagem>
+            )}
+          </div>
         )}
 
-        {iniciada && (
-          <SecaoExecucaoOrdemServico
-            ordemServico={ordemServico}
-            historico={historico}
-            erroHistorico={erroHistorico}
-          />
-        )}
+        {/* Abas */}
+        <div className="flex gap-6 px-6 border-b border-gray-300">
+          <button
+            type="button"
+            onClick={() => setAbaAtiva("DETALHES")}
+            className={classeAba(abaAtiva === "DETALHES")}
+          >
+            Detalhes
+          </button>
 
-        {iniciada && (
-          <SecaoConclusaoOrdemServico
-            key={ordemServico.id}
-            ordemServicoId={ordemServico.id}
-          />
-        )}
-
-        {ordemServico.status === "CANCELADA" && (
-          <SecaoCancelamentoOrdemServico ordemServico={ordemServico} />
-        )}
-      </div>
-
-      {abaAtiva === "HISTORICO" && (
-        <div className="p-6">
-          <HistoricoOrdemServico
-            historico={historico}
-            erroHistorico={erroHistorico}
-          />
+          <button
+            type="button"
+            onClick={() => setAbaAtiva("HISTORICO")}
+            className={classeAba(abaAtiva === "HISTORICO")}
+          >
+            Histórico
+          </button>
         </div>
-      )}
-    </div>
+
+        <div className={abaAtiva === "DETALHES" ? "p-6 space-y-8" : "hidden"}>
+          <SecaoDadosOrdemServico ordemServico={ordemServico} />
+
+          {ordemServico.definido_em && (
+            <SecaoDefinicaoOrdemServico ordemServico={ordemServico} />
+          )}
+
+          {iniciada && (
+            <SecaoExecucaoOrdemServico
+              ordemServico={ordemServico}
+              historico={historico}
+              erroHistorico={erroHistorico}
+            />
+          )}
+
+          {iniciada && (
+            <SecaoConclusaoOrdemServico
+              key={ordemServico.id}
+              ordemServicoId={ordemServico.id}
+            />
+          )}
+
+          {ordemServico.status === "CANCELADA" && (
+            <SecaoCancelamentoOrdemServico ordemServico={ordemServico} />
+          )}
+        </div>
+
+        {abaAtiva === "HISTORICO" && (
+          <div className="p-6">
+            <HistoricoOrdemServico
+              historico={historico}
+              erroHistorico={erroHistorico}
+            />
+          </div>
+        )}
+      </div>
+    </>
   );
 }
