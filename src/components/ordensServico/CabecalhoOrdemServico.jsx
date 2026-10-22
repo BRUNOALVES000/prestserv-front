@@ -13,12 +13,19 @@ import {
 const CLASSE_BOTAO_AZUL =
   "px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium outline-none focus:bg-blue-700 focus:ring-2 focus:ring-blue-500";
 
+const CLASSE_BOTAO_VERDE =
+  "px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium outline-none focus:bg-green-700 focus:ring-2 focus:ring-green-500";
+
 /*
- * A ação principal tem texto visível e, no celular, ocupa a linha
- * inteira: o título dos botões de ícone não aparece no toque.
+ * A ação principal e a pausa de exceção têm texto visível e, no celular,
+ * ocupam a linha inteira: o título dos botões de ícone não aparece no
+ * toque.
  */
 const ACAO_PRINCIPAL = {
   DEFINIR: { texto: "Definir", classe: CLASSE_BOTAO_AZUL },
+  INICIAR: { texto: "Iniciar execução", classe: CLASSE_BOTAO_VERDE },
+  PAUSAR: { texto: "Pausar", classe: CLASSE_BOTAO_AZUL },
+  CONTINUAR: { texto: "Continuar execução", classe: CLASSE_BOTAO_VERDE },
 };
 
 export default function CabecalhoOrdemServico({
@@ -85,6 +92,16 @@ export default function CabecalhoOrdemServico({
             className="p-2 text-red-600 hover:text-red-800 hover:bg-red-100 rounded-full transition-colors focus:bg-red-100 focus:outline-none flex justify-center items-center"
           >
             <IconeAcaoOrdemServico acao="CANCELAR" />
+          </button>
+        )}
+
+        {acoes.pausarExcecao && (
+          <button
+            type="button"
+            onClick={() => onAcao("PAUSAR_EXCECAO")}
+            className="w-full sm:w-auto px-4 py-2 border border-gray-300 bg-gray-200 text-gray-600 rounded hover:bg-gray-300 transition-colors text-sm font-medium outline-none focus:bg-gray-300 focus:ring-2 focus:ring-gray-200"
+          >
+            Pausar (exceção)
           </button>
         )}
 

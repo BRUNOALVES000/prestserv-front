@@ -4,6 +4,9 @@ import React from "react";
  * Traços dos ícones usados nas ações da ordem de serviço, no mesmo
  * desenho (contorno de 24 px) dos demais ícones do sistema.
  */
+const TRACO_PLAY =
+  "M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z";
+
 const TRACOS = {
   VOLTAR: ["M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"],
   DETALHES: [
@@ -19,6 +22,9 @@ const TRACOS = {
   CANCELAR: [
     "m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
   ],
+  INICIAR: [TRACO_PLAY],
+  CONTINUAR: [TRACO_PLAY],
+  PAUSAR: ["M15.75 5.25v13.5m-7.5-13.5v13.5"],
 };
 
 export default function IconeAcaoOrdemServico({ acao, className = "size-6" }) {

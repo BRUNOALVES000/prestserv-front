@@ -16,12 +16,25 @@ import { obterAcaoPrincipal } from "../../utils/ordemServicoAcoes";
  * Botão da ação principal do status, ao lado do ícone de detalhes. Só
  * aparece para quem pode fazê-la.
  */
+const CLASSE_BOTAO_VERDE =
+  "p-2 text-green-600 hover:text-green-800 hover:bg-green-100 rounded-full transition-colors focus:bg-green-100 focus:outline-none flex justify-center items-center";
+
 const BOTAO_ACAO_PRINCIPAL = {
   DEFINIR: {
     titulo: "Definir ordem de serviço",
     classe:
       "p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-100 rounded-full transition-colors focus:bg-yellow-100 focus:outline-none flex justify-center items-center",
   },
+
+  INICIAR: { titulo: "Iniciar execução", classe: CLASSE_BOTAO_VERDE },
+
+  PAUSAR: {
+    titulo: "Pausar ordem de serviço",
+    classe:
+      "p-2 text-amber-600 hover:text-amber-800 hover:bg-amber-100 rounded-full transition-colors focus:bg-amber-100 focus:outline-none flex justify-center items-center",
+  },
+
+  CONTINUAR: { titulo: "Continuar execução", classe: CLASSE_BOTAO_VERDE },
 };
 
 /*

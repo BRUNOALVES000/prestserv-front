@@ -1,13 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "../../contexts/AuthContext";
-import {
-  definirOrdemServico,
-  listarOrdensServico,
-} from "../../api/ordensServico";
+import { listarOrdensServico } from "../../api/ordensServico";
 import CaixaMensagem from "../../components/comum/CaixaMensagem";
 import TabelaOrdensServico from "../../components/ordensServico/TabelaOrdensServico";
-import ModalDefinicaoOrdemServico from "../../components/ordensServico/ModalDefinicaoOrdemServico";
+import ModaisAcaoOrdemServico from "../../components/ordensServico/ModaisAcaoOrdemServico";
 import {
   STATUS_EM_ABERTO,
   STATUS_ENCERRADOS,
@@ -199,16 +196,11 @@ export default function ListaOrdensServico() {
 
   return (
     <div className="space-y-4">
-      <ModalDefinicaoOrdemServico
-        estaAberto={acaoAberta?.tipo === "DEFINIR"}
-        modo="DEFINIR"
+      <ModaisAcaoOrdemServico
+        acao={acaoAberta?.tipo}
         ordemServico={acaoAberta?.ordemServico}
         onFechar={fecharAcao}
-        onConfirmar={(dados) =>
-          executarAcao(() =>
-            definirOrdemServico(acaoAberta.ordemServico.id, dados),
-          )
-        }
+        executarAcao={executarAcao}
       />
 
       <h1 className="text-2xl font-bold mb-2">Ordens de serviço</h1>

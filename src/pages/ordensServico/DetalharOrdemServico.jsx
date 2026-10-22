@@ -5,9 +5,6 @@ import { useAuth } from "../../contexts/AuthContext";
 import {
   buscarHistoricoOrdemServico,
   buscarOrdemServico,
-  cancelarOrdemServico,
-  definirOrdemServico,
-  redefinirOrdemServico,
 } from "../../api/ordensServico";
 import CaixaMensagem from "../../components/comum/CaixaMensagem";
 import CabecalhoOrdemServico from "../../components/ordensServico/CabecalhoOrdemServico";
@@ -18,8 +15,7 @@ import SecaoConclusaoOrdemServico from "../../components/ordensServico/SecaoConc
 import SecaoCancelamentoOrdemServico from "../../components/ordensServico/SecaoCancelamentoOrdemServico";
 import HistoricoOrdemServico from "../../components/ordensServico/HistoricoOrdemServico";
 import IconeAcaoOrdemServico from "../../components/ordensServico/IconeAcaoOrdemServico";
-import ModalDefinicaoOrdemServico from "../../components/ordensServico/ModalDefinicaoOrdemServico";
-import ModalCancelamentoOrdemServico from "../../components/ordensServico/ModalCancelamentoOrdemServico";
+import ModaisAcaoOrdemServico from "../../components/ordensServico/ModaisAcaoOrdemServico";
 import {
   obterAcaoPrincipal,
   obterAcoesDisponiveis,
@@ -251,27 +247,11 @@ export default function DetalharOrdemServico() {
 
   return (
     <>
-      <ModalDefinicaoOrdemServico
-        estaAberto={modalAberto === "DEFINIR" || modalAberto === "REDEFINIR"}
-        modo={modalAberto}
+      <ModaisAcaoOrdemServico
+        acao={modalAberto}
         ordemServico={ordemServico}
         onFechar={fecharModal}
-        onConfirmar={(dados) =>
-          executarAcao(() =>
-            modalAberto === "REDEFINIR"
-              ? redefinirOrdemServico(ordemServico.id, dados)
-              : definirOrdemServico(ordemServico.id, dados),
-          )
-        }
-      />
-
-      <ModalCancelamentoOrdemServico
-        estaAberto={modalAberto === "CANCELAR"}
-        ordemServico={ordemServico}
-        onFechar={fecharModal}
-        onConfirmar={(dados) =>
-          executarAcao(() => cancelarOrdemServico(ordemServico.id, dados))
-        }
+        executarAcao={executarAcao}
       />
 
       <div className="max-w-4xl mx-auto bg-white border border-gray-300 shadow-xl rounded-lg mt-6 overflow-hidden">

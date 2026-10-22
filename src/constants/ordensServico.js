@@ -45,6 +45,38 @@ export const MOTIVO_PAUSA_LABEL = {
   OUTRO: "Outro",
 };
 
+export const MOTIVO_PAUSA_DICA = {
+  ATENDIMENTO_URGENTE:
+    "O técnico sai para atender outra ordem de serviço urgente.",
+  INDISPONIBILIDADE_TECNICO:
+    "O técnico está sem contato, acidentado, passando mal ou com uma urgência pessoal.",
+};
+
+/*
+ * Textos do modal de confirmação de cada ação sem formulário.
+ */
+export const CONFIRMACAO_ACAO_ORDEM_SERVICO = {
+  INICIAR: {
+    titulo: "Iniciar execução",
+    pergunta: "Confirma o início da execução desta ordem de serviço?",
+    detalhe: "Ela passa para Em execução, e o tempo efetivo começa a contar.",
+    textoBotao: "Iniciar",
+    textoBotaoEnviando: "Iniciando...",
+    cor: "verde",
+    mensagemErroPadrao: "Não foi possível iniciar a ordem de serviço.",
+  },
+
+  CONTINUAR: {
+    titulo: "Continuar execução",
+    pergunta: "Confirma a retomada da execução desta ordem de serviço?",
+    detalhe: "Ela volta para Em execução, e o tempo efetivo volta a contar.",
+    textoBotao: "Continuar",
+    textoBotaoEnviando: "Continuando...",
+    cor: "verde",
+    mensagemErroPadrao: "Não foi possível continuar a ordem de serviço.",
+  },
+};
+
 export const ACAO_HISTORICO_ORDEM_SERVICO_LABEL = {
   CRIACAO: "Criação",
   DEFINICAO: "Definição",
