@@ -71,3 +71,60 @@ export function formatarQuantidade(valor) {
 
   return valorNumerico.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 }
+
+/*
+ * Duração em horas e minutos a partir de um total de segundos, como
+ * "1 h 5 min". Os segundos que não completam um minuto são descartados.
+ */
+export function formatarDuracao(segundos) {
+  if (segundos === null || segundos === undefined || segundos === "") {
+    return "-";
+  }
+
+  const totalSegundos = Number(segundos);
+
+  if (Number.isNaN(totalSegundos) || totalSegundos < 0) {
+    return "-";
+  }
+
+  if (totalSegundos < 60) {
+    return "menos de 1 min";
+  }
+
+  const horas = Math.floor(totalSegundos / 3600);
+  const minutos = Math.floor((totalSegundos % 3600) / 60);
+
+  if (horas === 0) {
+    return `${minutos} min`;
+  }
+
+  return minutos === 0 ? `${horas} h` : `${horas} h ${minutos} min`;
+}
+
+/*
+ * Endereço de execução numa linha, a partir dos campos que o orçamento
+ * guarda ao sair do rascunho e que a ordem de serviço também traz.
+ */
+export function formatarEnderecoExecucao(registro) {
+  if (!registro) {
+    return "-";
+  }
+
+  const cidadeEstado =
+    registro.cidade_execucao && registro.estado_execucao
+      ? `${registro.cidade_execucao}/${registro.estado_execucao}`
+      : registro.cidade_execucao || registro.estado_execucao || "";
+
+  return (
+    [
+      registro.logradouro_execucao,
+      registro.numero_execucao ? `Nº ${registro.numero_execucao}` : "",
+      registro.complemento_execucao,
+      registro.bairro_execucao ? `Bairro: ${registro.bairro_execucao}` : "",
+      cidadeEstado,
+      registro.cep_execucao ? `CEP: ${registro.cep_execucao}` : "",
+    ]
+      .filter(Boolean)
+      .join(", ") || "-"
+  );
+}
