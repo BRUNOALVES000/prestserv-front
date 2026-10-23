@@ -1,3 +1,5 @@
+import { UNIDADE_MEDIDA_SERVICO_LABEL } from "./servicos";
+
 export const STATUS_ORCAMENTO_LABEL = {
   RASCUNHO: "Rascunho",
   DEFINICAO_TECNICA: "Definição técnica",
@@ -46,4 +48,13 @@ export const ACAO_HISTORICO_LABEL = {
   DECISAO: "Decisão",
   REATIVACAO: "Reativação",
   APROVACAO_APOS_REPROVACAO: "Aprovação após reprovação",
+};
+
+/*
+ * Unidades do item do orçamento: as do catálogo mais o serviço completo,
+ * que só existe nos itens precificados depois da avaliação técnica.
+ */
+export const UNIDADE_MEDIDA_ITEM_LABEL = {
+  ...UNIDADE_MEDIDA_SERVICO_LABEL,
+  SERVICO_COMPLETO: "Serviço completo",
 };

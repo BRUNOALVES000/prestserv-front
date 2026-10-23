@@ -2369,6 +2369,22 @@ export default function DetalharOrcamento() {
                 </div>
 
 
+                {orcamento.ordem_servico != null && (
+                  <div>
+                    <span className="block text-xs font-medium text-gray-500 uppercase mb-1">
+                      Ordem de serviço
+                    </span>
+
+                    <Link
+                      to={`/ordens-servico/${orcamento.ordem_servico}`}
+                      className="text-blue-600 hover:text-blue-800 font-medium transition-colors"
+                    >
+                      Ver ordem de serviço #{orcamento.ordem_servico}
+                    </Link>
+                  </div>
+                )}
+
+
                 {orcamento.decisao_em && (
                   <div>
                     <span className="block text-xs font-medium text-gray-500 uppercase mb-1">
