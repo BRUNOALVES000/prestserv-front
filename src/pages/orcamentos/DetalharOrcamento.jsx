@@ -24,6 +24,8 @@ import {
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
 import { useMensagemNavegacao } from "../../hooks/useMensagemNavegacao";
+import { ehNaoEncontrado } from "../../utils/mensagensErro";
+import { MENSAGEM_ORCAMENTO_FORA_DO_ACESSO } from "../../constants/orcamentos";
 
 const STATUS_ORCAMENTO_LABEL = {
   RASCUNHO: "Rascunho",
@@ -702,7 +704,9 @@ export default function DetalharOrcamento() {
 
         if (montado) {
           setErroCarregamento(
-            "Não foi possível carregar os dados do orçamento."
+            ehNaoEncontrado(error)
+              ? MENSAGEM_ORCAMENTO_FORA_DO_ACESSO
+              : "Não foi possível carregar os dados do orçamento.",
           );
         }
       } finally {

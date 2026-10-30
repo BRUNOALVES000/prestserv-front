@@ -1,6 +1,7 @@
-import { obterMensagemErro } from "./mensagensErro";
+import { ehNaoEncontrado, obterMensagemErro } from "./mensagensErro";
 import { temPermissao } from "./permissoes";
 import {
+  MENSAGEM_ORDEM_SERVICO_FORA_DO_ACESSO,
   ROTULOS_CAMPOS_ORDEM_SERVICO,
   STATUS_EM_ABERTO,
 } from "../constants/ordensServico";
@@ -9,13 +10,18 @@ import { PERMISSAO } from "../constants/permissoes";
 /*
  * Mensagem de erro das telas de ordem de serviço: a função comum com os
  * nomes dos campos da OS. Os rótulos extras valem só para a chamada,
- * porque a descrição é o motivo num modal e a descrição em outro.
+ * porque a descrição é o motivo num modal e a descrição em outro. O 404,
+ * que a API devolve em inglês, vira o aviso de OS fora do alcance.
  */
 export function obterMensagemErroOrdemServico(
   error,
   mensagemPadrao,
   rotulosExtras = {},
 ) {
+  if (ehNaoEncontrado(error)) {
+    return MENSAGEM_ORDEM_SERVICO_FORA_DO_ACESSO;
+  }
+
   return obterMensagemErro(error, mensagemPadrao, {
     ...ROTULOS_CAMPOS_ORDEM_SERVICO,
     ...rotulosExtras,

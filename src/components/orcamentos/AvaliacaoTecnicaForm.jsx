@@ -14,6 +14,8 @@ import ModalAvaliacaoTecnica
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
+import { ehNaoEncontrado } from "../../utils/mensagensErro";
+import { MENSAGEM_ORCAMENTO_FORA_DO_ACESSO } from "../../constants/orcamentos";
 
 
 const TIPO_PRECO_LABEL = {
@@ -482,7 +484,9 @@ export default function AvaliacaoTecnicaForm({
       );
 
 
-      if (
+      if (ehNaoEncontrado(error)) {
+        setErroServidor(MENSAGEM_ORCAMENTO_FORA_DO_ACESSO);
+      } else if (
         error?.response?.data
       ) {
         setErroServidor(

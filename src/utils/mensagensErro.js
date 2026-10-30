@@ -104,3 +104,12 @@ export function obterMensagemErro(
 
   return mensagemPadrao;
 }
+
+/*
+ * Diz se a API respondeu 404. A resposta é a mesma quando o registro não
+ * existe e quando ele está fora do que o usuário vê, como o orçamento do
+ * avaliador substituído numa reatribuição.
+ */
+export function ehNaoEncontrado(error) {
+  return error?.response?.status === 404;
+}

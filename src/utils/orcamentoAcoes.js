@@ -5,7 +5,8 @@ import {
   aprovarOrcamento,
   reprovarOrcamento,
 } from "../api/orcamentos";
-import { obterMensagemErro } from "./mensagensErro";
+import { ehNaoEncontrado, obterMensagemErro } from "./mensagensErro";
+import { MENSAGEM_ORCAMENTO_FORA_DO_ACESSO } from "../constants/orcamentos";
 import { PERMISSAO } from "../constants/permissoes";
 import { temPermissao } from "./permissoes";
 
@@ -171,9 +172,15 @@ const ROTULOS_CAMPOS_ORCAMENTO = {
 
 /*
  * Mensagem de erro das telas de orçamento: a função comum com os nomes
- * dos campos do orçamento. Sem mensagem informada, vale a padrão dela.
+ * dos campos do orçamento. Sem mensagem informada, vale a padrão dela. O
+ * 404, que a API devolve em inglês, vira o aviso de orçamento fora do
+ * alcance.
  */
 export function obterMensagemErroOrcamento(error, mensagemPadrao) {
+  if (ehNaoEncontrado(error)) {
+    return MENSAGEM_ORCAMENTO_FORA_DO_ACESSO;
+  }
+
   return obterMensagemErro(error, mensagemPadrao, ROTULOS_CAMPOS_ORCAMENTO);
 }
 
