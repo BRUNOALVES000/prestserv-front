@@ -23,6 +23,7 @@ import {
 } from "../../utils/orcamentoAcoes";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
+import { useMensagemNavegacao } from "../../hooks/useMensagemNavegacao";
 
 const STATUS_ORCAMENTO_LABEL = {
   RASCUNHO: "Rascunho",
@@ -653,7 +654,7 @@ export default function DetalharOrcamento() {
     setErroAcao,
   ] = useState(null);
 
-  const [sucessoAcao, setSucessoAcao] = useState(null);
+  const [sucessoAcao, setSucessoAcao] = useMensagemNavegacao();
 
   const [tipoReativacao, setTipoReativacao] = useState(null);
 

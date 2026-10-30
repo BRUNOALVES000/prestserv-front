@@ -11,6 +11,10 @@ import {
 import ModalAvaliacaoTecnica
   from "./ModalAvaliacaoTecnica";
 
+import { useAuth } from "../../contexts/AuthContext";
+import { PERMISSAO } from "../../constants/permissoes";
+import { temPermissao } from "../../utils/permissoes";
+
 
 const TIPO_PRECO_LABEL = {
   FIXO:
@@ -282,6 +286,8 @@ export default function AvaliacaoTecnicaForm({
   const navigate =
     useNavigate();
 
+  const { usuario } = useAuth();
+
 
   /*
    * Os pareceres ainda não foram
@@ -318,12 +324,10 @@ export default function AvaliacaoTecnicaForm({
   ] = useState(false);
 
 
-  const itens =
-    Array.isArray(
-      defaultValues?.itens
-    )
-      ? defaultValues.itens
-      : [];
+  const itens = useMemo(
+    () => (Array.isArray(defaultValues?.itens) ? defaultValues.itens : []),
+    [defaultValues?.itens],
+  );
 
 
   const itensAvaliacao =
@@ -462,9 +466,15 @@ export default function AvaliacaoTecnicaForm({
       }
 
 
-      navigate(
-        `/orcamentos/${idDestino}`
-      );
+      /*
+       * Quem não vê todos os orçamentos deixa de ver este, que saiu da
+       * avaliação técnica: vai para a lista, e não para o detalhe.
+       */
+      const destino = temPermissao(usuario, PERMISSAO.VER_TODOS_ORCAMENTOS)
+        ? `/orcamentos/${idDestino}`
+        : "/orcamentos";
+
+      navigate(destino, { state: { mensagemSucesso: resultado?.detail } });
     } catch (error) {
       console.error(
         "Erro ao concluir avaliação técnica:",

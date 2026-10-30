@@ -13,6 +13,7 @@ import{
 import CaixaMensagem from "../../components/comum/CaixaMensagem";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
+import { useMensagemNavegacao } from "../../hooks/useMensagemNavegacao";
 
 const STATUS_ORCAMENTO_LABEL = {
   RASCUNHO: "Rascunho",
@@ -127,6 +128,7 @@ export function ListaOrcamentos() {
   const [carregandoEnvioId, setCarregandoEnvioId] = useState(null);
   const [orcamentoDecisao, setOrcamentoDecisao] = useState(null);
   const [erroAcao, setErroAcao] = useState(null);
+  const [mensagemSucesso, setMensagemSucesso] = useMensagemNavegacao();
 
   async function carregarOrcamentos() {
     try {
@@ -601,6 +603,15 @@ export function ListaOrcamentos() {
 
 
         {erroAcao && <CaixaMensagem>{erroAcao}</CaixaMensagem>}
+
+        {mensagemSucesso && (
+          <CaixaMensagem
+            tipo="sucesso"
+            onFechar={() => setMensagemSucesso(null)}
+          >
+            {mensagemSucesso}
+          </CaixaMensagem>
+        )}
 
 
         {carregando ? (
