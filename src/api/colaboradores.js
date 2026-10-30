@@ -10,6 +10,11 @@ export async function buscarColaborador(id) {
   return response.data;
 }
 
+export async function buscarMeuPerfil() {
+  const response = await api.get("/colaboradores/me/");
+  return response.data;
+}
+
 export async function criarColaborador(dados) {
   const response = await api.post("/colaboradores/", dados);
   return response.data;
