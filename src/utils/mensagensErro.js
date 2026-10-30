@@ -29,8 +29,14 @@ export function obterMensagemErro(
     Object.getPrototypeOf(dados) === Object.prototype;
 
   if (objetoComum) {
-    if (typeof dados.detail === "string") {
-      return dados.detail;
+    /*
+     * O detail vem em texto ou, nos erros da validação, como o do login,
+     * numa lista.
+     */
+    const mensagensDetalhe = listarTextos(dados.detail);
+
+    if (mensagensDetalhe.length > 0) {
+      return mensagensDetalhe.join(" ");
     }
 
     const mensagensGerais = listarTextos(dados.non_field_errors);
