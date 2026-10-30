@@ -5,6 +5,9 @@ import {
   desativarCliente,
   reativarCliente,
 } from "../../api/clientes";
+import { useAuth } from "../../contexts/AuthContext";
+import { PERMISSAO } from "../../constants/permissoes";
+import { temPermissao } from "../../utils/permissoes";
 
 function formatarData(dataIso) {
   if (!dataIso) return "-";
@@ -17,6 +20,7 @@ function formatarData(dataIso) {
 
 export default function DetalharCliente() {
   const { id } = useParams();
+  const { usuario } = useAuth();
 
   const [cliente, setCliente] = useState(null);
   const [carregando, setCarregando] = useState(true);
@@ -124,6 +128,8 @@ export default function DetalharCliente() {
     );
   }
 
+  const podeEditar = temPermissao(usuario, PERMISSAO.EDITAR_CLIENTE);
+
   return(
     <div className="max-w-4xl mx-auto bg-white border border-gray-300 shadow-xl rounded-lg mt-6 overflow-hidden">
 
@@ -153,46 +159,50 @@ export default function DetalharCliente() {
             </svg>
           </Link>
 
-          <div className="w-px h-8 bg-gray-300 mx-1"></div>
+          {podeEditar && (
+            <>
+              <div className="w-px h-8 bg-gray-300 mx-1"></div>
 
-          <button
-            type="button"
-            onClick={() => {
-              const acao = cliente.ativo ? "desativar" : "ativar";
-              if (window.confirm(`Deseja realmente ${acao} o cliente ${cliente.nome}?`)) {
-                  alternarStatus();
-                }
-            }}
-            disabled={atualizandoStatus}
-            title={cliente.ativo ? "Desativar cliente" : "Ativar cliente"}
-            className={`p-2 rounded-full transition-colors flex items-center justify-center
+              <button
+                type="button"
+                onClick={() => {
+                  const acao = cliente.ativo ? "desativar" : "ativar";
+                  if (window.confirm(`Deseja realmente ${acao} o cliente ${cliente.nome}?`)) {
+                      alternarStatus();
+                    }
+                }}
+                disabled={atualizandoStatus}
+                title={cliente.ativo ? "Desativar cliente" : "Ativar cliente"}
+                className={`p-2 rounded-full transition-colors flex items-center justify-center
               ${cliente.ativo
                 ? "text-red-500 hover:text-red-700 hover:bg-red-100 focus:bg-red-100 focus:outline-none"
                 : "text-green-500 hover:text-green-700 hover:bg-green-100 focus:bg-green-100 focus:outline-none"
               }
               disabled:opacity-50 disabled:cursor-not-allowed
             `}
-          >
-            {cliente.ativo ? (
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-              </svg>
-            ) : (
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-              </svg>
-            )}
-          </button>
+              >
+                {cliente.ativo ? (
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                  </svg>
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                  </svg>
+                )}
+              </button>
 
-          <Link
-            to={`/clientes/${cliente.id}/editar`}
-            title="Editar cliente"
-            className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-full transition-colors focus:bg-blue-100 focus:outline-none flex justify-center items-center"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-              <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
-            </svg>
-          </Link>
+              <Link
+                to={`/clientes/${cliente.id}/editar`}
+                title="Editar cliente"
+                className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-full transition-colors focus:bg-blue-100 focus:outline-none flex justify-center items-center"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                </svg>
+              </Link>
+            </>
+          )}
         </div>
       </div>
 

@@ -6,6 +6,9 @@ import {
   reativarColaborador,
   reenviarCredenciaisColaborador,
 } from "../../api/colaboradores";
+import { useAuth } from "../../contexts/AuthContext";
+import { PERMISSAO } from "../../constants/permissoes";
+import { temPermissao } from "../../utils/permissoes";
 
 function formatarData(dataIso) {
   if (!dataIso) return "-";
@@ -38,6 +41,7 @@ function formatarCargo(cargo, acessoSistema) {
 
 export default function DetalharColaborador() {
   const { id } = useParams();
+  const { usuario } = useAuth();
 
   const [colaborador, setColaborador] = useState(null);
   const [carregando, setCarregando] = useState(true);
@@ -178,6 +182,8 @@ export default function DetalharColaborador() {
     );
   }
 
+  const podeEditar = temPermissao(usuario, PERMISSAO.EDITAR_COLABORADOR);
+
   return(
     <div className="max-w-4xl mx-auto bg-white border border-gray-300 shadow-xl rounded-lg mt-6 overflow-hidden">
 
@@ -207,68 +213,72 @@ export default function DetalharColaborador() {
             </svg>
           </Link>
 
-          <div className="w-px h-8 bg-gray-300 mx-1"></div>
+          {podeEditar && (
+            <>
+              <div className="w-px h-8 bg-gray-300 mx-1"></div>
 
-          {colaborador.acesso_sistema && colaborador.usuario && (
-            <button
-              type="button"
-              onClick={() => {
-                if (
-                  window.confirm(
-                    `Deseja reenviar as credenciais de acesso para ${colaborador.nome}?`
-                  )
-                ) {
-                  reenviarCredenciais();
-                }
-              }}
-              disabled={reenviandoCredenciais}
-              title="Reenviar credenciais"
-              className="p-2 text-amber-600 hover:text-amber-800 hover:bg-amber-100 rounded-full transition-colors focus:bg-amber-100 focus:outline-none flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
-              </svg>
-            </button>
-          )}
+              {colaborador.acesso_sistema && colaborador.usuario && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Deseja reenviar as credenciais de acesso para ${colaborador.nome}?`
+                      )
+                    ) {
+                      reenviarCredenciais();
+                    }
+                  }}
+                  disabled={reenviandoCredenciais}
+                  title="Reenviar credenciais"
+                  className="p-2 text-amber-600 hover:text-amber-800 hover:bg-amber-100 rounded-full transition-colors focus:bg-amber-100 focus:outline-none flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                  </svg>
+                </button>
+              )}
 
-          <button
-            type="button"
-            onClick={() => {
-              const acao = colaborador.ativo ? "desativar" : "ativar";
-              if (window.confirm(`Deseja realmente ${acao} o colaborador ${colaborador.nome}?`)) {
-                  alternarStatus();
-              }
-            }}
-            disabled={atualizandoStatus}
-            title={colaborador.ativo ? "Desativar colaborador" : "Ativar colaborador"}
-            className={`p-2 rounded-full transition-colors flex items-center justify-center
+              <button
+                type="button"
+                onClick={() => {
+                  const acao = colaborador.ativo ? "desativar" : "ativar";
+                  if (window.confirm(`Deseja realmente ${acao} o colaborador ${colaborador.nome}?`)) {
+                      alternarStatus();
+                  }
+                }}
+                disabled={atualizandoStatus}
+                title={colaborador.ativo ? "Desativar colaborador" : "Ativar colaborador"}
+                className={`p-2 rounded-full transition-colors flex items-center justify-center
               ${colaborador.ativo
                 ? "text-red-500 hover:text-red-700 hover:bg-red-100 focus:bg-red-100 focus:outline-none"
                 : "text-green-500 hover:text-green-700 hover:bg-green-100 focus:bg-green-100 focus:outline-none"
               }
               disabled:opacity-50 disabled:cursor-not-allowed
             `}
-          >
-            {colaborador.ativo ? (
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-              </svg>
-            ) : (
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-              </svg>
-            )}
-          </button>
+              >
+                {colaborador.ativo ? (
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                  </svg>
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                  </svg>
+                )}
+              </button>
 
-          <Link
-            to={`/colaboradores/${colaborador.id}/editar`}
-            title="Editar colaborador"
-            className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-full transition-colors focus:bg-blue-100 focus:outline-none flex justify-center items-center"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-              <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
-            </svg>
-          </Link>
+              <Link
+                to={`/colaboradores/${colaborador.id}/editar`}
+                title="Editar colaborador"
+                className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-full transition-colors focus:bg-blue-100 focus:outline-none flex justify-center items-center"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+                </svg>
+              </Link>
+            </>
+          )}
         </div>
       </div>
 
@@ -308,11 +318,11 @@ export default function DetalharColaborador() {
         )}
 
         <section>
-          <h2 className="text-lg font-semibold border-b border-gray-400 pb-2 mb-4 text-gray-700">Dados Pessoais</h2>
+          <h2 className="text-lg font-semibold border-b border-gray-400 pb-2 mb-4 text-gray-700">Dados pessoais</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
             <div>
-              <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Documento</span>
+              <span className="block text-xs font-medium text-gray-500 uppercase mb-1">CPF</span>
               <span className="text-gray-900 font-medium">{colaborador.documento}</span>
             </div>
 
