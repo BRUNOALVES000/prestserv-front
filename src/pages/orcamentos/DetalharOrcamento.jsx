@@ -1319,6 +1319,7 @@ export default function DetalharOrcamento() {
         onConfirmar={confirmarReativacao}
         orcamento={orcamento}
         tipo={tipoReativacao}
+        podePrecificar={temPermissao(usuario, PERMISSAO.PRECIFICAR_ORCAMENTO)}
       />
 
       <div className="max-w-4xl mx-auto bg-white border border-gray-300 shadow-xl rounded-lg mt-6 overflow-hidden">

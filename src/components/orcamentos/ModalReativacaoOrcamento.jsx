@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 
 import { buscarPreviaReativacao } from "../../api/orcamentos";
 
+import CaixaMensagem from "../comum/CaixaMensagem";
+
 import {
   STATUS_ORCAMENTO_LABEL,
   STATUS_ORCAMENTO_CLASSE,
@@ -393,7 +395,13 @@ function ResumoPrevia({ previa }) {
  * Assim cada abertura começa com o estado limpo e busca
  * uma prévia nova.
  */
-function ConteudoModalReativacao({ onFechar, onConfirmar, orcamento, tipo }) {
+function ConteudoModalReativacao({
+  onFechar,
+  onConfirmar,
+  orcamento,
+  tipo,
+  podePrecificar,
+}) {
   const textos = TEXTOS_POR_TIPO[tipo] || TEXTOS_POR_TIPO.REATIVAR;
 
   const [previa, setPrevia] = useState(null);
@@ -443,7 +451,19 @@ function ConteudoModalReativacao({ onFechar, onConfirmar, orcamento, tipo }) {
     };
   }, [submetendo, onFechar]);
 
+  /*
+   * A prévia diz se a renovação mantém preço sem respaldo do catálogo. Nesse
+   * caso, sem a permissão de precificar, o modal só informa: a confirmação
+   * seria recusada pela API.
+   */
+  const bloqueadoPorPrecificacao =
+    previa?.exige_precificacao === true && !podePrecificar;
+
   async function confirmar() {
+    if (bloqueadoPorPrecificacao) {
+      return;
+    }
+
     setErroMotivo(null);
     setErroConfirmacao(null);
 
@@ -543,36 +563,47 @@ function ConteudoModalReativacao({ onFechar, onConfirmar, orcamento, tipo }) {
             <>
               <ResumoPrevia previa={previa} />
 
-              {/* Motivo */}
-              <div className="mt-5">
-                <label
-                  htmlFor="motivo-reativacao"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+              {bloqueadoPorPrecificacao && (
+                <CaixaMensagem
+                  className="mt-5"
+                  titulo="Você não pode confirmar esta renovação."
                 >
-                  {textos.rotuloMotivo} <span className="text-red-600">*</span>
-                </label>
+                  Este orçamento mantém preços que não vêm do catálogo (itens por avaliação ou itens com aviso). Somente quem pode precificar orçamentos pode confirmar a renovação.
+                </CaixaMensagem>
+              )}
 
-                <textarea
-                  id="motivo-reativacao"
-                  value={motivo}
-                  onChange={(event) => {
-                    setMotivo(event.target.value);
-                    setErroMotivo(null);
-                    setErroConfirmacao(null);
-                  }}
-                  maxLength={500}
-                  rows={4}
-                  disabled={submetendo}
-                  placeholder={textos.placeholderMotivo}
-                  className="w-full border border-gray-300 rounded px-3 py-2 text-sm resize-y focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
-                />
+              {/* Motivo */}
+              {!bloqueadoPorPrecificacao && (
+                <div className="mt-5">
+                  <label
+                    htmlFor="motivo-reativacao"
+                    className="block text-sm font-medium text-gray-700 mb-1"
+                  >
+                    {textos.rotuloMotivo} <span className="text-red-600">*</span>
+                  </label>
 
-                <div className="flex justify-end mt-1">
-                  <span className="text-xs text-gray-500">
-                    {motivo.length}/500
-                  </span>
+                  <textarea
+                    id="motivo-reativacao"
+                    value={motivo}
+                    onChange={(event) => {
+                      setMotivo(event.target.value);
+                      setErroMotivo(null);
+                      setErroConfirmacao(null);
+                    }}
+                    maxLength={500}
+                    rows={4}
+                    disabled={submetendo}
+                    placeholder={textos.placeholderMotivo}
+                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm resize-y focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  />
+
+                  <div className="flex justify-end mt-1">
+                    <span className="text-xs text-gray-500">
+                      {motivo.length}/500
+                    </span>
+                  </div>
                 </div>
-              </div>
+              )}
             </>
           )}
 
@@ -600,14 +631,16 @@ function ConteudoModalReativacao({ onFechar, onConfirmar, orcamento, tipo }) {
               Cancelar
             </button>
 
-            <button
-              type="button"
-              onClick={confirmar}
-              disabled={!previa || submetendo}
-              className={textos.classeBotao}
-            >
-              {submetendo ? textos.textoBotaoEnviando : textos.textoBotao}
-            </button>
+            {!bloqueadoPorPrecificacao && (
+              <button
+                type="button"
+                onClick={confirmar}
+                disabled={!previa || submetendo}
+                className={textos.classeBotao}
+              >
+                {submetendo ? textos.textoBotaoEnviando : textos.textoBotao}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -621,6 +654,7 @@ export default function ModalReativacaoOrcamento({
   onConfirmar,
   orcamento = null,
   tipo = "REATIVAR",
+  podePrecificar = false,
 }) {
   if (!estaAberto || !orcamento) {
     return null;
@@ -632,6 +666,7 @@ export default function ModalReativacaoOrcamento({
       onConfirmar={onConfirmar}
       orcamento={orcamento}
       tipo={tipo}
+      podePrecificar={podePrecificar}
     />
   );
 }
