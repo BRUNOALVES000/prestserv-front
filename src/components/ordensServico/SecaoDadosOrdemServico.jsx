@@ -68,7 +68,14 @@ function ItemOrdemServico({ item }) {
   );
 }
 
-export default function SecaoDadosOrdemServico({ ordemServico }) {
+/*
+ * Dados da OS e do orçamento de origem. O número do orçamento só vira link
+ * para quem pode abri-lo; os demais receberiam 404 da API.
+ */
+export default function SecaoDadosOrdemServico({
+  ordemServico,
+  podeAbrirOrcamento,
+}) {
   const itens = Array.isArray(ordemServico.itens) ? ordemServico.itens : [];
 
   return (
@@ -80,12 +87,16 @@ export default function SecaoDadosOrdemServico({ ordemServico }) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
           <Campo rotulo="Orçamento de origem">
-            <Link
-              to={`/orcamentos/${ordemServico.orcamento}`}
-              className="text-blue-600 hover:text-blue-800 transition-colors"
-            >
-              Nº {ordemServico.orcamento}
-            </Link>
+            {podeAbrirOrcamento ? (
+              <Link
+                to={`/orcamentos/${ordemServico.orcamento}`}
+                className="text-blue-600 hover:text-blue-800 transition-colors"
+              >
+                Nº {ordemServico.orcamento}
+              </Link>
+            ) : (
+              <>Nº {ordemServico.orcamento}</>
+            )}
           </Campo>
 
           <Campo rotulo="Criada em">

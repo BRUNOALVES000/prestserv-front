@@ -21,6 +21,8 @@ import {
   obterAcoesDisponiveis,
   obterMensagemErroOrdemServico,
 } from "../../utils/ordemServicoAcoes";
+import { PERMISSAO } from "../../constants/permissoes";
+import { temPermissao } from "../../utils/permissoes";
 
 const MENSAGEM_ERRO_CARREGAMENTO =
   "Não foi possível carregar os dados da ordem de serviço.";
@@ -251,6 +253,9 @@ export default function DetalharOrdemServico() {
   const iniciada = Boolean(ordemServico.iniciado_em);
   const acoes = obterAcoesDisponiveis(ordemServico, usuario);
   const acaoPrincipal = obterAcaoPrincipal(ordemServico, usuario);
+  const podeAbrirOrcamento =
+    temPermissao(usuario, PERMISSAO.VER_ORCAMENTOS) &&
+    temPermissao(usuario, PERMISSAO.VER_TODOS_ORCAMENTOS);
 
   return (
     <>
@@ -313,7 +318,10 @@ export default function DetalharOrdemServico() {
          * perder o texto digitado na Conclusão ao trocar de aba.
          */}
         <div className={abaAtiva === "DETALHES" ? "p-6 space-y-8" : "hidden"}>
-          <SecaoDadosOrdemServico ordemServico={ordemServico} />
+          <SecaoDadosOrdemServico
+            ordemServico={ordemServico}
+            podeAbrirOrcamento={podeAbrirOrcamento}
+          />
 
           {ordemServico.definido_em && (
             <SecaoDefinicaoOrdemServico ordemServico={ordemServico} />
