@@ -41,6 +41,10 @@ import {
   TIPO_PRECO_SERVICO_LABEL,
 } from "../../constants/servicos";
 
+import { useAuth } from "../../contexts/AuthContext";
+import { PERMISSAO } from "../../constants/permissoes";
+import { temPermissao } from "../../utils/permissoes";
+
 
 const mapaCampos = {
   detail: "Mensagem do Sistema",
@@ -419,6 +423,9 @@ export default function OrcamentoForm({
 }) {
   const navigate =
     useNavigate();
+
+  const { usuario } = useAuth();
+  const podeCadastrarCliente = temPermissao(usuario, PERMISSAO.CADASTRAR_CLIENTE);
 
 
   const [
@@ -1629,28 +1636,30 @@ export default function OrcamentoForm({
               </label>
 
               <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  title="Cadastrar cliente"
-                  onClick={abrirCadastroCliente}
-                  disabled={carregandoOpcoes || carregandoEnderecos || salvando}
-                  className="flex shrink-0 items-center justify-center w-[38px] h-[38px] bg-green-600 text-white rounded hover:bg-green-700 shadow-sm transition-all focus:outline-none focus:bg-green-700 focus:ring-1 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    strokeWidth={2.5}
-                    stroke="currentColor"
-                    className="size-6"
+                {podeCadastrarCliente && (
+                  <button
+                    type="button"
+                    title="Cadastrar cliente"
+                    onClick={abrirCadastroCliente}
+                    disabled={carregandoOpcoes || carregandoEnderecos || salvando}
+                    className="flex shrink-0 items-center justify-center w-[38px] h-[38px] bg-green-600 text-white rounded hover:bg-green-700 shadow-sm transition-all focus:outline-none focus:bg-green-700 focus:ring-1 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 4.5v15m7.5-7.5h-15"
-                    />
-                  </svg>
-                </button>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth={2.5}
+                      stroke="currentColor"
+                      className="size-6"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M12 4.5v15m7.5-7.5h-15"
+                      />
+                    </svg>
+                  </button>
+                )}
 
                 <div className="flex-1 min-w-0">
                   <SelectPesquisa

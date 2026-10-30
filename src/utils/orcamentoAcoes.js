@@ -6,6 +6,8 @@ import {
   reprovarOrcamento,
 } from "../api/orcamentos";
 import { obterMensagemErro } from "./mensagensErro";
+import { PERMISSAO } from "../constants/permissoes";
+import { temPermissao } from "./permissoes";
 
 
 export async function visualizarPdfOrcamento(
@@ -173,6 +175,52 @@ const ROTULOS_CAMPOS_ORCAMENTO = {
  */
 export function obterMensagemErroOrcamento(error, mensagemPadrao) {
   return obterMensagemErro(error, mensagemPadrao, ROTULOS_CAMPOS_ORCAMENTO);
+}
+
+/*
+ * Ações que o usuário logado vê num orçamento, pelo status e pelas
+ * permissões dele. A tela só esconde o que ele não pode usar; quem bloqueia
+ * de fato é a API. A avaliação técnica é só do avaliador responsável.
+ */
+export function obterAcoesDisponiveisOrcamento(orcamento, usuario) {
+  const status = orcamento?.status;
+
+  const ehAvaliadorResponsavel =
+    usuario?.colaborador_id != null &&
+    orcamento?.avaliador_responsavel != null &&
+    Number(usuario.colaborador_id) === Number(orcamento.avaliador_responsavel);
+
+  return {
+    editarRascunho:
+      status === "RASCUNHO" &&
+      temPermissao(usuario, PERMISSAO.EDITAR_ORCAMENTO),
+    definirTecnica:
+      status === "DEFINICAO_TECNICA" &&
+      temPermissao(usuario, PERMISSAO.DEFINIR_TECNICA_ORCAMENTO),
+    avaliar:
+      status === "AVALIACAO_TECNICA" &&
+      ehAvaliadorResponsavel &&
+      temPermissao(usuario, PERMISSAO.AVALIAR_ORCAMENTO),
+    reatribuirAvaliador:
+      status === "AVALIACAO_TECNICA" &&
+      temPermissao(usuario, PERMISSAO.REATRIBUIR_AVALIADOR_ORCAMENTO),
+    precificar:
+      status === "PRECIFICACAO" &&
+      temPermissao(usuario, PERMISSAO.PRECIFICAR_ORCAMENTO),
+    enviar:
+      status === "A_ENVIAR" &&
+      temPermissao(usuario, PERMISSAO.ENVIAR_ORCAMENTO),
+    decidir:
+      status === "AGUARDANDO_APROVACAO" &&
+      temPermissao(usuario, PERMISSAO.DECIDIR_ORCAMENTO),
+    reativar:
+      ["A_ENVIAR", "AGUARDANDO_APROVACAO"].includes(status) &&
+      orcamento?.esta_vencido === true &&
+      temPermissao(usuario, PERMISSAO.REATIVAR_ORCAMENTO),
+    aprovarReprovado:
+      status === "REPROVADO" &&
+      temPermissao(usuario, PERMISSAO.DECIDIR_ORCAMENTO),
+  };
 }
 
 

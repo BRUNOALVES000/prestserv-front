@@ -19,7 +19,10 @@ import {
   processarEnvioOrcamento,
   processarDecisaoOrcamento,
   obterMensagemErroOrcamento,
+  obterAcoesDisponiveisOrcamento,
 } from "../../utils/orcamentoAcoes";
+import { PERMISSAO } from "../../constants/permissoes";
+import { temPermissao } from "../../utils/permissoes";
 
 const STATUS_ORCAMENTO_LABEL = {
   RASCUNHO: "Rascunho",
@@ -1195,21 +1198,9 @@ export default function DetalharOrcamento() {
   }
 
 
-  const podeRealizarAvaliacao =
-    orcamento.status ===
-      "AVALIACAO_TECNICA" &&
-    usuario?.colaborador_id != null &&
-    Number(
-      usuario.colaborador_id
-    ) ===
-    Number(
-      orcamento.avaliador_responsavel
-    );
-
-
-  const podeReatribuirAvaliador =
-    orcamento.status === "AVALIACAO_TECNICA" &&
-    usuario?.colaborador_cargo === "GESTOR";
+  const acoes = obterAcoesDisponiveisOrcamento(orcamento, usuario);
+  const podeVerValores = temPermissao(usuario, PERMISSAO.VER_VALORES_ORCAMENTO);
+  const podeVerOrdemServico = temPermissao(usuario, PERMISSAO.VER_ORDENS_SERVICO);
 
 
   const statusComPdf =
@@ -1222,16 +1213,6 @@ export default function DetalharOrcamento() {
       orcamento.status
     );
 
-
-  const podeRegistrarEnvio =
-    orcamento.status ===
-    "A_ENVIAR";
-
-  const podeReativar =
-    ["A_ENVIAR", "AGUARDANDO_APROVACAO"].includes(orcamento.status) &&
-    orcamento.esta_vencido === true;
-
-  const podeAprovarReprovado = orcamento.status === "REPROVADO";
 
   const statusClasse =
     STATUS_ORCAMENTO_CLASSE[
@@ -1432,10 +1413,9 @@ export default function DetalharOrcamento() {
             </Link>
 
 
-            {(orcamento.status ===
-              "RASCUNHO" ||
-              orcamento.status ===
-                "DEFINICAO_TECNICA") && (
+            {(acoes.editarRascunho ||
+              acoes.definirTecnica ||
+              acoes.precificar) && (
               <div className="w-px h-8 bg-gray-300 mx-1" />
             )}
 
@@ -1444,8 +1424,7 @@ export default function DetalharOrcamento() {
             )}
 
 
-            {orcamento.status ===
-              "RASCUNHO" && (
+            {acoes.editarRascunho && (
               <Link
                 to={`/orcamentos/${orcamento.id}/editar`}
                 state={{
@@ -1472,8 +1451,7 @@ export default function DetalharOrcamento() {
             )}
 
 
-            {orcamento.status ===
-              "DEFINICAO_TECNICA" && (
+            {acoes.definirTecnica && (
               <Link
                 to={`/orcamentos/${orcamento.id}/definicao-tecnica`}
                 state={{
@@ -1499,7 +1477,7 @@ export default function DetalharOrcamento() {
               </Link>
             )}
 
-            {podeRealizarAvaliacao && (
+            {acoes.avaliar && (
               <Link
                 to={`/orcamentos/${orcamento.id}/avaliacao-tecnica`}
                 state={{
@@ -1526,7 +1504,7 @@ export default function DetalharOrcamento() {
               </Link>
             )}
 
-            {podeReatribuirAvaliador && (
+            {acoes.reatribuirAvaliador && (
               <button
                 type="button"
                 onClick={
@@ -1546,6 +1524,30 @@ export default function DetalharOrcamento() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M22 10.5h-6m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM4 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 10.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
                 </svg>
               </button>
+            )}
+
+            {acoes.precificar && (
+              <Link
+                to={`/orcamentos/${orcamento.id}/precificacao`}
+                state={{ voltarPara: `/orcamentos/${orcamento.id}` }}
+                title="Precificar orçamento"
+                className="p-2 text-amber-600 hover:text-amber-800 hover:bg-amber-100 rounded-full transition-colors focus:bg-amber-100 focus:outline-none flex justify-center items-center"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                  stroke="currentColor"
+                  className="size-6"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.22 12.768 12 12 12c-.725 0-1.45-.22-2.121-.659-1.172-.879-1.172-2.303 0-3.182 1.171-.879 3.07-.879 4.242 0"
+                  />
+                </svg>
+              </Link>
             )}
 
             {statusComPdf && (
@@ -1612,7 +1614,7 @@ export default function DetalharOrcamento() {
               </button>
             )}
 
-            {podeRegistrarEnvio && (
+            {acoes.enviar && (
               <button
                 type="button"
                 onClick={() => {
@@ -1649,8 +1651,7 @@ export default function DetalharOrcamento() {
               </button>
             )}
 
-            {orcamento.status ===
-              "AGUARDANDO_APROVACAO" && (
+            {acoes.decidir && (
               <button
                 type="button"
                 onClick={
@@ -1672,8 +1673,7 @@ export default function DetalharOrcamento() {
               </button>
             )}
 
-            {orcamento.status ===
-              "AGUARDANDO_APROVACAO" && (
+            {acoes.decidir && (
               <button
                 type="button"
                 onClick={
@@ -1695,7 +1695,7 @@ export default function DetalharOrcamento() {
               </button>
             )}
 
-            {podeReativar && (
+            {acoes.reativar && (
               <button
                 type="button"
                 onClick={() => abrirReativacao("REATIVAR")}
@@ -1719,7 +1719,7 @@ export default function DetalharOrcamento() {
               </button>
             )}
 
-            {podeAprovarReprovado && (
+            {acoes.aprovarReprovado && (
               <button
                 type="button"
                 onClick={() => abrirReativacao("APROVAR_REPROVADO")}
@@ -2098,17 +2098,21 @@ export default function DetalharOrcamento() {
                         Tipo
                       </th>
 
-                      <th className="px-4 py-3 font-semibold whitespace-nowrap text-center w-28">
-                        Preço (R$)
-                      </th>
+                      {podeVerValores && (
+                        <th className="px-4 py-3 font-semibold whitespace-nowrap text-center w-28">
+                          Preço (R$)
+                        </th>
+                      )}
 
                       <th className="px-4 py-3 font-semibold whitespace-nowrap text-center w-28">
                         Quantidade
                       </th>
 
-                      <th className="px-4 py-3 font-semibold whitespace-nowrap text-center w-28">
-                        Subtotal (R$)
-                      </th>
+                      {podeVerValores && (
+                        <th className="px-4 py-3 font-semibold whitespace-nowrap text-center w-28">
+                          Subtotal (R$)
+                        </th>
+                      )}
 
                       <th className="px-4 py-3 font-semibold whitespace-nowrap text-center w-20">
                         Ações
@@ -2144,11 +2148,13 @@ export default function DetalharOrcamento() {
                           </td>
 
 
-                          <td className="px-4 py-3 text-center truncate max-w-0">
-                            {formatarValor(
-                              item.preco_unitario
-                            )}
-                          </td>
+                          {podeVerValores && (
+                            <td className="px-4 py-3 text-center truncate max-w-0">
+                              {formatarValor(
+                                item.preco_unitario
+                              )}
+                            </td>
+                          )}
 
 
                           <td className="px-4 py-3 text-center truncate max-w-0">
@@ -2158,11 +2164,13 @@ export default function DetalharOrcamento() {
                           </td>
 
 
-                          <td className="px-4 py-3 text-center truncate max-w-0">
-                            {formatarValor(
-                              item.subtotal
-                            )}
-                          </td>
+                          {podeVerValores && (
+                            <td className="px-4 py-3 text-center truncate max-w-0">
+                              {formatarValor(
+                                item.subtotal
+                              )}
+                            </td>
+                          )}
 
 
                           <td className="px-4 py-3">
@@ -2369,7 +2377,7 @@ export default function DetalharOrcamento() {
                 </div>
 
 
-                {orcamento.ordem_servico != null && (
+                {orcamento.ordem_servico != null && podeVerOrdemServico && (
                   <div>
                     <span className="block text-xs font-medium text-gray-500 uppercase mb-1">
                       Ordem de serviço
