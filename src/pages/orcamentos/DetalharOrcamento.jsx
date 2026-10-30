@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
-import { listarColaboradores } from "../../api/colaboradores";
 import {
   buscarOrcamento,
+  listarAvaliadoresElegiveis,
   reatribuirAvaliador,
   reativarOrcamento,
   aprovarOrcamentoReprovado,
@@ -805,44 +805,9 @@ export default function DetalharOrcamento() {
         true
       );
 
-      const dados =
-        await listarColaboradores();
+      const dados = await listarAvaliadoresElegiveis();
 
-      const colaboradores =
-        Array.isArray(dados)
-          ? dados
-          : [];
-
-
-      const avaliadores =
-        colaboradores.filter(
-          (colaborador) => {
-            const cargoValido =
-              [
-                "TECNICO",
-                "GESTOR",
-              ].includes(
-                colaborador?.cargo
-              );
-
-            const ativo =
-              colaborador?.ativo !==
-              false;
-
-            return (
-              ativo &&
-              colaborador
-                ?.acesso_sistema ===
-                true &&
-              cargoValido
-            );
-          }
-        );
-
-
-      setAvaliadoresDisponiveis(
-        avaliadores
-      );
+      setAvaliadoresDisponiveis(Array.isArray(dados) ? dados : []);
 
       setModalReatribuicaoAberto(
         true

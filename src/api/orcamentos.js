@@ -29,6 +29,11 @@ export async function concluirDefinicaoTecnica(id, dados) {
   return response.data;
 }
 
+export async function listarAvaliadoresElegiveis() {
+  const response = await api.get("/orcamentos/avaliadores-elegiveis/");
+  return response.data;
+}
+
 export async function buscarAvaliacaoTecnica(id) {
   const response = await api.get(
     `/orcamentos/${id}/avaliacao-tecnica/`

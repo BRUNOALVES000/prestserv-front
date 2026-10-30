@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 
-import { listarColaboradores } from "../../api/colaboradores";
+import { listarAvaliadoresElegiveis } from "../../api/orcamentos";
 import { listarServicos } from "../../api/servicos";
 
 import ItemOrcamentoModal from "./ItemOrcamentoModal";
@@ -324,10 +324,7 @@ export default function DefinicaoTecnicaForm({
     setItens,
   ] = useState([]);
 
-  const [
-    colaboradores,
-    setColaboradores,
-  ] = useState([]);
+  const [avaliadoresDisponiveis, setAvaliadoresDisponiveis] = useState([]);
 
   const [
     servicos,
@@ -413,10 +410,10 @@ export default function DefinicaoTecnicaForm({
         setCarregandoOpcoes(true);
 
         const [
-          dadosColaboradores,
+          dadosAvaliadores,
           dadosServicos,
         ] = await Promise.all([
-          listarColaboradores(),
+          listarAvaliadoresElegiveis(),
           listarServicos(),
         ]);
 
@@ -424,12 +421,8 @@ export default function DefinicaoTecnicaForm({
           return;
         }
 
-        setColaboradores(
-          Array.isArray(
-            dadosColaboradores
-          )
-            ? dadosColaboradores
-            : []
+        setAvaliadoresDisponiveis(
+          Array.isArray(dadosAvaliadores) ? dadosAvaliadores : [],
         );
 
         setServicos(
@@ -465,33 +458,6 @@ export default function DefinicaoTecnicaForm({
       montado = false;
     };
   }, []);
-
-
-  const avaliadoresDisponiveis =
-    useMemo(() => {
-      return colaboradores.filter(
-        (colaborador) => {
-          const cargoValido = [
-            "TECNICO",
-            "GESTOR",
-          ].includes(
-            colaborador?.cargo
-          );
-
-          const ativo =
-            colaborador?.ativo !==
-            false;
-
-          return (
-            ativo &&
-            colaborador
-              ?.acesso_sistema ===
-              true &&
-            cargoValido
-          );
-        }
-      );
-    }, [colaboradores]);
 
 
   const servicosDisponiveis =
