@@ -113,3 +113,11 @@ export function obterMensagemErro(
 export function ehNaoEncontrado(error) {
   return error?.response?.status === 404;
 }
+
+/*
+ * Diz se a chamada passou do tempo limite sem resposta. Diferente da falta
+ * de conexão, o servidor pode ter recebido o pedido e gravado a mudança.
+ */
+export function ehTempoEsgotado(error) {
+  return error?.code === "ECONNABORTED";
+}

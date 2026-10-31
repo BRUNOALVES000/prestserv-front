@@ -2,6 +2,14 @@ import { useState } from "react"
 import { Navigate, useLocation, useNavigate } from "react-router-dom"
 import { redefinirSenhaPendente } from "../api/auth"
 import { useAuth } from "../contexts/AuthContext"
+import { ehTempoEsgotado } from "../utils/mensagensErro";
+
+/*
+ * A troca pode ter sido gravada mesmo sem a resposta chegar a tempo. Nesse
+ * caso, uma nova tentativa com a senha provisória seria recusada.
+ */
+const MENSAGEM_TEMPO_ESGOTADO =
+  "O servidor demorou para responder, e a senha pode ter sido alterada. Volte para o login e entre com a senha nova. Se não conseguir, entre com a senha provisória para refazer a troca.";
 
 export default function RedefinirSenha() {
   const { autenticado } = useAuth();
@@ -27,7 +35,9 @@ export default function RedefinirSenha() {
 
   const extrairMensagemErro = (error) => {
     if (!error.response) {
-      return "Servidor inacessível. Verifique sua conexão.";
+      return ehTempoEsgotado(error)
+        ? MENSAGEM_TEMPO_ESGOTADO
+        : "Servidor inacessível. Verifique sua conexão.";
     }
 
     const dados = error.response.data;
