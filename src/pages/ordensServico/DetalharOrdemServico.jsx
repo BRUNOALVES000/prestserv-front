@@ -21,6 +21,10 @@ import {
   obterAcoesDisponiveis,
   obterMensagemErroOrdemServico,
 } from "../../utils/ordemServicoAcoes";
+import { PERMISSAO } from "../../constants/permissoes";
+import { temPermissao } from "../../utils/permissoes";
+import { ehNaoEncontrado } from "../../utils/mensagensErro";
+import { MENSAGEM_ORDEM_SERVICO_FORA_DO_ACESSO } from "../../constants/ordensServico";
 
 const MENSAGEM_ERRO_CARREGAMENTO =
   "Não foi possível carregar os dados da ordem de serviço.";
@@ -99,7 +103,12 @@ export default function DetalharOrdemServico() {
         console.error("Erro ao buscar a ordem de serviço:", error);
 
         if (ativo) {
-          setResultado({ id, erroCarregamento: MENSAGEM_ERRO_CARREGAMENTO });
+          setResultado({
+            id,
+            erroCarregamento: ehNaoEncontrado(error)
+              ? MENSAGEM_ORDEM_SERVICO_FORA_DO_ACESSO
+              : MENSAGEM_ERRO_CARREGAMENTO,
+          });
         }
       });
 
@@ -134,7 +143,16 @@ export default function DetalharOrdemServico() {
     } catch (error) {
       console.error("Erro ao recarregar a ordem de serviço:", error);
 
-      if (aposSucesso) {
+      /*
+       * Fora do alcance, como depois de uma redefinição feita por outra
+       * pessoa, a tela troca os dados antigos pelo aviso.
+       */
+      if (ehNaoEncontrado(error)) {
+        setResultado({
+          id,
+          erroCarregamento: MENSAGEM_ORDEM_SERVICO_FORA_DO_ACESSO,
+        });
+      } else if (aposSucesso) {
         setErroAcao(MENSAGEM_ERRO_RECARGA);
       }
 
@@ -159,7 +177,13 @@ export default function DetalharOrdemServico() {
     } catch (error) {
       setRecarregarAoFechar(true);
 
-      throw error;
+      /*
+       * Os modais mostram o texto de um erro comum: assim, o 404 aparece
+       * como o aviso em português, e não com o texto da API.
+       */
+      throw ehNaoEncontrado(error)
+        ? new Error(MENSAGEM_ORDEM_SERVICO_FORA_DO_ACESSO)
+        : error;
     }
 
     setRecarregarAoFechar(false);
@@ -251,6 +275,9 @@ export default function DetalharOrdemServico() {
   const iniciada = Boolean(ordemServico.iniciado_em);
   const acoes = obterAcoesDisponiveis(ordemServico, usuario);
   const acaoPrincipal = obterAcaoPrincipal(ordemServico, usuario);
+  const podeAbrirOrcamento =
+    temPermissao(usuario, PERMISSAO.VER_ORCAMENTOS) &&
+    temPermissao(usuario, PERMISSAO.VER_TODOS_ORCAMENTOS);
 
   return (
     <>
@@ -313,7 +340,10 @@ export default function DetalharOrdemServico() {
          * perder o texto digitado na Conclusão ao trocar de aba.
          */}
         <div className={abaAtiva === "DETALHES" ? "p-6 space-y-8" : "hidden"}>
-          <SecaoDadosOrdemServico ordemServico={ordemServico} />
+          <SecaoDadosOrdemServico
+            ordemServico={ordemServico}
+            podeAbrirOrcamento={podeAbrirOrcamento}
+          />
 
           {ordemServico.definido_em && (
             <SecaoDefinicaoOrdemServico ordemServico={ordemServico} />

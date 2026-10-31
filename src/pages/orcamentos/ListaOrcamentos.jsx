@@ -8,7 +8,12 @@ import{
   processarEnvioOrcamento,
   processarDecisaoOrcamento,
   obterMensagemErroOrcamento,
+  obterAcoesDisponiveisOrcamento,
 } from "../../utils/orcamentoAcoes";
+import CaixaMensagem from "../../components/comum/CaixaMensagem";
+import { PERMISSAO } from "../../constants/permissoes";
+import { temPermissao } from "../../utils/permissoes";
+import { useMensagemNavegacao } from "../../hooks/useMensagemNavegacao";
 
 const STATUS_ORCAMENTO_LABEL = {
   RASCUNHO: "Rascunho",
@@ -123,6 +128,7 @@ export function ListaOrcamentos() {
   const [carregandoEnvioId, setCarregandoEnvioId] = useState(null);
   const [orcamentoDecisao, setOrcamentoDecisao] = useState(null);
   const [erroAcao, setErroAcao] = useState(null);
+  const [mensagemSucesso, setMensagemSucesso] = useMensagemNavegacao();
 
   async function carregarOrcamentos() {
     try {
@@ -390,6 +396,9 @@ export function ListaOrcamentos() {
   ]);
 
 
+  const podeCriar = temPermissao(usuario, PERMISSAO.CRIAR_ORCAMENTO);
+  const podeVerValores = temPermissao(usuario, PERMISSAO.VER_VALORES_ORCAMENTO);
+
   return (
     <>
       <ModalEnvioOrcamento
@@ -535,26 +544,28 @@ export function ListaOrcamentos() {
           </div>
 
 
-          <Link
-            to="/orcamentos/novo"
-            title="Novo orçamento"
-            className="flex shrink-0 items-center justify-center w-10 h-10 bg-green-600 text-white rounded-full hover:bg-green-700 shadow-md hover:shadow-lg transition-all focus:outline-none focus:bg-green-700 focus:ring-1 focus:ring-green-500 ml-auto"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2.5}
-              stroke="currentColor"
-              className="size-6"
+          {podeCriar && (
+            <Link
+              to="/orcamentos/novo"
+              title="Novo orçamento"
+              className="flex shrink-0 items-center justify-center w-10 h-10 bg-green-600 text-white rounded-full hover:bg-green-700 shadow-md hover:shadow-lg transition-all focus:outline-none focus:bg-green-700 focus:ring-1 focus:ring-green-500 ml-auto"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 4.5v15m7.5-7.5h-15"
-              />
-            </svg>
-          </Link>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={2.5}
+                stroke="currentColor"
+                className="size-6"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 4.5v15m7.5-7.5h-15"
+                />
+              </svg>
+            </Link>
+          )}
         </div>
 
 
@@ -591,6 +602,18 @@ export function ListaOrcamentos() {
         )}
 
 
+        {erroAcao && <CaixaMensagem>{erroAcao}</CaixaMensagem>}
+
+        {mensagemSucesso && (
+          <CaixaMensagem
+            tipo="sucesso"
+            onFechar={() => setMensagemSucesso(null)}
+          >
+            {mensagemSucesso}
+          </CaixaMensagem>
+        )}
+
+
         {carregando ? (
           <p className="flex items-center justify-center mt-8 text-gray-500 text-sm font-bold">
             Carregando orçamentos...
@@ -620,9 +643,11 @@ export function ListaOrcamentos() {
                     Tipo
                   </th>
 
-                  <th className="px-4 py-3 font-semibold whitespace-nowrap text-center w-28">
-                    Valor (R$)
-                  </th>
+                  {podeVerValores && (
+                    <th className="px-4 py-3 font-semibold whitespace-nowrap text-center w-28">
+                      Valor (R$)
+                    </th>
+                  )}
 
                   <th className="px-4 py-3 font-semibold whitespace-nowrap text-center w-48">
                     Status
@@ -650,15 +675,7 @@ export function ListaOrcamentos() {
                       "bg-gray-100 text-gray-700 border border-gray-200"
                     );
 
-                    const usuarioEhAvaliador =
-                      usuario?.colaborador_id != null &&
-                      orcamento.avaliador_responsavel != null &&
-                      Number(
-                        usuario.colaborador_id
-                      ) ===
-                      Number(
-                        orcamento.avaliador_responsavel
-                      );
+                    const acoes = obterAcoesDisponiveisOrcamento(orcamento, usuario);
 
                     return (
                       <tr
@@ -709,18 +726,20 @@ export function ListaOrcamentos() {
                         </td>
 
 
-                        <td
-                          className="px-4 py-3 text-center truncate max-w-0"
-                          title={
-                            formatarValor(
+                        {podeVerValores && (
+                          <td
+                            className="px-4 py-3 text-center truncate max-w-0"
+                            title={
+                              formatarValor(
+                                orcamento.valor_total
+                              )
+                            }
+                          >
+                            {formatarValor(
                               orcamento.valor_total
-                            )
-                          }
-                        >
-                          {formatarValor(
-                            orcamento.valor_total
-                          )}
-                        </td>
+                            )}
+                          </td>
+                        )}
 
 
                         <td className="px-4 py-3 text-center">
@@ -772,8 +791,7 @@ export function ListaOrcamentos() {
                             </Link>
 
 
-                            {orcamento.status ===
-                              "RASCUNHO" && (
+                            {acoes.editarRascunho && (
                               <Link
                                 to={`/orcamentos/${orcamento.id}/editar`}
                                 state={{
@@ -799,7 +817,7 @@ export function ListaOrcamentos() {
                               </Link>
                             )}
 
-                            {orcamento.status === "DEFINICAO_TECNICA" && (
+                            {acoes.definirTecnica && (
                               <Link
                                 to={`/orcamentos/${orcamento.id}/definicao-tecnica`}
                                 state={{
@@ -825,8 +843,7 @@ export function ListaOrcamentos() {
                               </Link>
                             )}
 
-                            {orcamento.status ===
-                              "AVALIACAO_TECNICA" && usuarioEhAvaliador && (
+                            {acoes.avaliar && (
                               <Link
                                 to={`/orcamentos/${orcamento.id}/avaliacao-tecnica`}
                                 state={{
@@ -852,8 +869,7 @@ export function ListaOrcamentos() {
                               </Link>
                             )}
 
-                            {orcamento.status ===
-                              "PRECIFICACAO" && (
+                            {acoes.precificar && (
                               <Link
                                 to={`/orcamentos/${orcamento.id}/precificacao`}
                                 state={{
@@ -879,8 +895,7 @@ export function ListaOrcamentos() {
                               </Link>
                             )}
 
-                            {orcamento.status ===
-                              "A_ENVIAR" && (
+                            {acoes.enviar && (
                               <button
                                 type="button"
                                 onClick={() =>
@@ -935,8 +950,7 @@ export function ListaOrcamentos() {
                               </button>
                             )}
 
-                            {orcamento.status ===
-                              "AGUARDANDO_APROVACAO" && (
+                            {acoes.decidir && (
                               <button
                                 type="button"
                                 onClick={() =>

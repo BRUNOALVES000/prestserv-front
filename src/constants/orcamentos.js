@@ -58,3 +58,10 @@ export const UNIDADE_MEDIDA_ITEM_LABEL = {
   ...UNIDADE_MEDIDA_SERVICO_LABEL,
   SERVICO_COMPLETO: "Serviço completo",
 };
+
+/*
+ * Aviso do 404 de um orçamento: ele não existe ou saiu do que o usuário vê,
+ * como depois de uma reatribuição feita por outra pessoa.
+ */
+export const MENSAGEM_ORCAMENTO_FORA_DO_ACESSO =
+  "Orçamento não encontrado ou fora do seu acesso.";

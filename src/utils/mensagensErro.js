@@ -29,8 +29,14 @@ export function obterMensagemErro(
     Object.getPrototypeOf(dados) === Object.prototype;
 
   if (objetoComum) {
-    if (typeof dados.detail === "string") {
-      return dados.detail;
+    /*
+     * O detail vem em texto ou, nos erros da validação, como o do login,
+     * numa lista.
+     */
+    const mensagensDetalhe = listarTextos(dados.detail);
+
+    if (mensagensDetalhe.length > 0) {
+      return mensagensDetalhe.join(" ");
     }
 
     const mensagensGerais = listarTextos(dados.non_field_errors);
@@ -97,4 +103,21 @@ export function obterMensagemErro(
   }
 
   return mensagemPadrao;
+}
+
+/*
+ * Diz se a API respondeu 404. A resposta é a mesma quando o registro não
+ * existe e quando ele está fora do que o usuário vê, como o orçamento do
+ * avaliador substituído numa reatribuição.
+ */
+export function ehNaoEncontrado(error) {
+  return error?.response?.status === 404;
+}
+
+/*
+ * Diz se a chamada passou do tempo limite sem resposta. Diferente da falta
+ * de conexão, o servidor pode ter recebido o pedido e gravado a mudança.
+ */
+export function ehTempoEsgotado(error) {
+  return error?.code === "ECONNABORTED";
 }

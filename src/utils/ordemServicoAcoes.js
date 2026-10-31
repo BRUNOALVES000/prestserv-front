@@ -1,19 +1,27 @@
-import { obterMensagemErro } from "./mensagensErro";
+import { ehNaoEncontrado, obterMensagemErro } from "./mensagensErro";
+import { temPermissao } from "./permissoes";
 import {
+  MENSAGEM_ORDEM_SERVICO_FORA_DO_ACESSO,
   ROTULOS_CAMPOS_ORDEM_SERVICO,
   STATUS_EM_ABERTO,
 } from "../constants/ordensServico";
+import { PERMISSAO } from "../constants/permissoes";
 
 /*
  * Mensagem de erro das telas de ordem de serviço: a função comum com os
  * nomes dos campos da OS. Os rótulos extras valem só para a chamada,
- * porque a descrição é o motivo num modal e a descrição em outro.
+ * porque a descrição é o motivo num modal e a descrição em outro. O 404,
+ * que a API devolve em inglês, vira o aviso de OS fora do alcance.
  */
 export function obterMensagemErroOrdemServico(
   error,
   mensagemPadrao,
   rotulosExtras = {},
 ) {
+  if (ehNaoEncontrado(error)) {
+    return MENSAGEM_ORDEM_SERVICO_FORA_DO_ACESSO;
+  }
+
   return obterMensagemErro(error, mensagemPadrao, {
     ...ROTULOS_CAMPOS_ORDEM_SERVICO,
     ...rotulosExtras,
@@ -21,13 +29,16 @@ export function obterMensagemErroOrdemServico(
 }
 
 /*
- * Ações que o usuário logado vê numa ordem de serviço. A tela só esconde
- * o que ele não pode usar; quem bloqueia de fato é a API.
- * - Técnico responsável: o colaborador do usuário é o técnico da OS.
- * - Gestor: decidido pelo cargo, de forma provisória, enquanto não há
- *   permissões por perfil. Quando houver, muda só esta função.
- * O gestor que é o técnico responsável vê as ações dos dois, menos a
- * pausa de exceção, que é de quem não é o técnico responsável.
+ * Ações que o usuário logado vê numa ordem de serviço, pelas permissões
+ * dele e pelo status. A tela só esconde o que ele não pode usar; quem
+ * bloqueia de fato é a API.
+ * - Definir, redefinir e cancelar: as permissões de definir e de cancelar.
+ * - Execução (iniciar, pausar, continuar, Conclusão e concluir): ser o
+ *   técnico responsável, pelo colaborador do usuário, e ter a permissão de
+ *   executar.
+ * - Pausa de exceção: a permissão de definir, para quem não é o técnico
+ *   responsável. O técnico responsável pausa como técnico, mesmo que também
+ *   possa definir.
  */
 export function obterAcoesDisponiveis(ordemServico, usuario) {
   const status = ordemServico?.status;
@@ -37,22 +48,27 @@ export function obterAcoesDisponiveis(ordemServico, usuario) {
     ordemServico?.tecnico_responsavel != null &&
     Number(usuario.colaborador_id) === Number(ordemServico.tecnico_responsavel);
 
-  const ehGestor = usuario?.colaborador_cargo === "GESTOR";
+  const podeDefinir = temPermissao(usuario, PERMISSAO.DEFINIR_ORDEM_SERVICO);
+  const podeCancelar = temPermissao(usuario, PERMISSAO.CANCELAR_ORDEM_SERVICO);
+  const podeExecutar =
+    ehTecnicoResponsavel &&
+    temPermissao(usuario, PERMISSAO.EXECUTAR_ORDEM_SERVICO);
 
   const emExecucaoOuPausada = status === "EM_EXECUCAO" || status === "PAUSADA";
 
   return {
-    definir: ehGestor && status === "DEFINICAO",
+    definir: podeDefinir && status === "DEFINICAO",
     redefinir:
-      ehGestor && (status === "AGUARDANDO_EXECUCAO" || status === "PAUSADA"),
-    cancelar: ehGestor && STATUS_EM_ABERTO.includes(status),
-    iniciar: ehTecnicoResponsavel && status === "AGUARDANDO_EXECUCAO",
-    pausar: ehTecnicoResponsavel && status === "EM_EXECUCAO",
+      podeDefinir &&
+      (status === "AGUARDANDO_EXECUCAO" || status === "PAUSADA"),
+    cancelar: podeCancelar && STATUS_EM_ABERTO.includes(status),
+    iniciar: podeExecutar && status === "AGUARDANDO_EXECUCAO",
+    pausar: podeExecutar && status === "EM_EXECUCAO",
     pausarExcecao:
-      ehGestor && !ehTecnicoResponsavel && status === "EM_EXECUCAO",
-    continuar: ehTecnicoResponsavel && status === "PAUSADA",
-    editarConclusao: ehTecnicoResponsavel && emExecucaoOuPausada,
-    concluir: ehTecnicoResponsavel && status === "EM_EXECUCAO",
+      podeDefinir && !ehTecnicoResponsavel && status === "EM_EXECUCAO",
+    continuar: podeExecutar && status === "PAUSADA",
+    editarConclusao: podeExecutar && emExecucaoOuPausada,
+    concluir: podeExecutar && status === "EM_EXECUCAO",
   };
 }
 

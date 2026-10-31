@@ -17,6 +17,9 @@ import {
   concluirAvaliacaoTecnica,
 } from "../../api/orcamentos";
 
+import { ehNaoEncontrado } from "../../utils/mensagensErro";
+import { MENSAGEM_ORCAMENTO_FORA_DO_ACESSO } from "../../constants/orcamentos";
+
 
 export default function AvaliacaoTecnicaOrcamento() {
   const {
@@ -115,7 +118,9 @@ export default function AvaliacaoTecnicaOrcamento() {
 
         if (montado) {
           setErro(
-            "Não foi possível carregar os dados da avaliação técnica."
+            ehNaoEncontrado(error)
+              ? MENSAGEM_ORCAMENTO_FORA_DO_ACESSO
+              : "Não foi possível carregar os dados da avaliação técnica.",
           );
         }
       } finally {

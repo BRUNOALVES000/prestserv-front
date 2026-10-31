@@ -6,11 +6,13 @@ import CaixaMensagem from "../../components/comum/CaixaMensagem";
 import TabelaOrdensServico from "../../components/ordensServico/TabelaOrdensServico";
 import ModaisAcaoOrdemServico from "../../components/ordensServico/ModaisAcaoOrdemServico";
 import {
+  MENSAGEM_ORDEM_SERVICO_FORA_DO_ACESSO,
   STATUS_EM_ABERTO,
   STATUS_ENCERRADOS,
   STATUS_ORDEM_SERVICO_LABEL,
 } from "../../constants/ordensServico";
 import { normalizarTextoComparacao } from "../../utils/formatacao";
+import { ehNaoEncontrado } from "../../utils/mensagensErro";
 
 const MENSAGEM_ERRO_CARREGAMENTO =
   "Não foi possível carregar a lista de ordens de serviço.";
@@ -145,7 +147,13 @@ export default function ListaOrdensServico() {
     } catch (error) {
       setRecarregarAoFechar(true);
 
-      throw error;
+      /*
+       * Os modais mostram o texto de um erro comum: assim, o 404 aparece
+       * como o aviso em português, e não com o texto da API.
+       */
+      throw ehNaoEncontrado(error)
+        ? new Error(MENSAGEM_ORDEM_SERVICO_FORA_DO_ACESSO)
+        : error;
     }
 
     setRecarregarAoFechar(false);

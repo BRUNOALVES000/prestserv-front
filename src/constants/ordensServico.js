@@ -109,3 +109,10 @@ export const ROTULOS_CAMPOS_ORDEM_SERVICO = {
   descricao_solucao: "Descrição da solução",
   observacoes: "Observações",
 };
+
+/*
+ * Aviso do 404 de uma ordem de serviço: ela não existe ou saiu do que o
+ * usuário vê, como depois de uma redefinição feita por outra pessoa.
+ */
+export const MENSAGEM_ORDEM_SERVICO_FORA_DO_ACESSO =
+  "Ordem de serviço não encontrada ou fora do seu acesso.";

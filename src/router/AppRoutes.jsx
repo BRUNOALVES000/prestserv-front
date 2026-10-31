@@ -5,6 +5,7 @@ import Layout from "../components/layout/Layout";
 import Login from "../pages/Login";
 import RedefinirSenha from "../pages/RedefinirSenha";
 import Home from "../pages/Home";
+import MeuPerfil from "../pages/MeuPerfil";
 import ListaClientes from "../pages/clientes/ListaClientes";
 import CriarCliente from "../pages/clientes/CriarCliente";
 import DetalharCliente from "../pages/clientes/DetalharCliente";
@@ -56,6 +57,7 @@ export default function AppRoutes() {
           <Route path="orcamentos/:id/precificacao" element={ <PrecificacaoOrcamento />} />
           <Route path="ordens-servico" element={<ListaOrdensServico />} />
           <Route path="ordens-servico/:id" element={<DetalharOrdemServico />} />
+          <Route path="meu-perfil" element={<MeuPerfil />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

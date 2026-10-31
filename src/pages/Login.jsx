@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { obterMensagemErro } from "../utils/mensagensErro";
 
 export default function Login() {
   const { autenticado, realizarLogin } = useAuth();
@@ -45,6 +46,14 @@ export default function Login() {
         mensagem = "Servidor inacessível. Verifique sua conexão.";
       } else if (error.response.status === 401) {
         mensagem = "Usuário ou senha incorretos. Verifique suas credenciais.";
+      } else if (error.response.status === 400 && error.response.data?.detail) {
+        /*
+         * Só este erro mostra o texto da API: ele vem depois de o usuário e a
+         * senha serem validados e informa o estado da conta, como o
+         * colaborador inativo. Os outros ficam genéricos, para não revelar se
+         * a conta existe.
+         */
+        mensagem = obterMensagemErro(error, mensagem);
       } else if (error.response.status >= 500) {
         mensagem = "Sistema instável. Tente novamente mais tarde.";
       }

@@ -5,8 +5,12 @@ import {
   desativarCliente,
   reativarCliente,
 } from "../../api/clientes";
+import { useAuth } from "../../contexts/AuthContext";
+import { PERMISSAO } from "../../constants/permissoes";
+import { temPermissao } from "../../utils/permissoes";
 
 export default function ListaClientes() {
+  const { usuario } = useAuth();
   const [clientes, setClientes] = useState([]);
   const [busca, setBusca] = useState("");
   const [carregando, setCarregando] = useState(true);
@@ -92,6 +96,9 @@ export default function ListaClientes() {
     }
   }
 
+  const podeCadastrar = temPermissao(usuario, PERMISSAO.CADASTRAR_CLIENTE);
+  const podeEditar = temPermissao(usuario, PERMISSAO.EDITAR_CLIENTE);
+
   return (
     <div className="space-y-4">
       {/* Título */}
@@ -118,15 +125,17 @@ export default function ListaClientes() {
           </svg>
         </button>
 
-        <Link
-          to="/clientes/novo"
-          title="Novo cliente"
-          className="flex shrink-0 items-center justify-center w-10 h-10 bg-green-600 text-white rounded-full hover:bg-green-700 shadow-md hover:shadow-lg transition-all focus:outline-none focus:bg-green-700 focus:ring-1 focus:ring-green-500 ml-auto"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="size-6">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-          </svg>
-        </Link>
+        {podeCadastrar && (
+          <Link
+            to="/clientes/novo"
+            title="Novo cliente"
+            className="flex shrink-0 items-center justify-center w-10 h-10 bg-green-600 text-white rounded-full hover:bg-green-700 shadow-md hover:shadow-lg transition-all focus:outline-none focus:bg-green-700 focus:ring-1 focus:ring-green-500 ml-auto"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="size-6">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+          </Link>
+        )}
       </div>
 
       {erro && (
@@ -217,34 +226,36 @@ export default function ListaClientes() {
                             <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
                           </svg>
                         </Link>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const acao = cliente.ativo ? "desativar" : "ativar";
-                            if (window.confirm(`Deseja realmente ${acao} o cliente ${cliente.nome}?`)) {
-                              alternarStatus(cliente);
-                            }
-                          }}
-                          disabled={estaAtualizando}
-                          title={cliente.ativo ? "Desativar cliente" : "Ativar cliente"}
-                          className={`p-2 rounded-full transition-colors flex items-center justify-center
+                        {podeEditar && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const acao = cliente.ativo ? "desativar" : "ativar";
+                              if (window.confirm(`Deseja realmente ${acao} o cliente ${cliente.nome}?`)) {
+                                alternarStatus(cliente);
+                              }
+                            }}
+                            disabled={estaAtualizando}
+                            title={cliente.ativo ? "Desativar cliente" : "Ativar cliente"}
+                            className={`p-2 rounded-full transition-colors flex items-center justify-center
                             ${cliente.ativo
                               ? "text-red-500 hover:text-red-700 hover:bg-red-100 focus:outline-none focus:bg-red-100"
                               : "text-green-500 hover:text-green-700 hover:bg-green-100 focus:outline-none focus:bg-green-100"
                             }
                             disabled:opacity-50 disabled:cursor-not-allowed
                           `}
-                        >
-                          {cliente.ativo ? (
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                            </svg>
-                          ) : (
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                            </svg>
-                          )}
-                        </button>
+                          >
+                            {cliente.ativo ? (
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                              </svg>
+                            ) : (
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                              </svg>
+                            )}
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
