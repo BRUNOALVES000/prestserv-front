@@ -113,6 +113,7 @@ export default function ClienteForm({
         enderecos: Array.isArray(defaultValues.enderecos)
           ? defaultValues.enderecos.map((endereco) => ({
               ...endereco,
+              complemento: endereco.complemento || "",
               idDoBanco: endereco.id, // ID REAL vindo do backend
               id: undefined, // evita conflito com o id interno do RHF
             }))
@@ -161,6 +162,7 @@ export default function ClienteForm({
           ? dados.enderecos.map((endereco) => ({
               ...endereco,
               cep: somenteDigitos(endereco.cep),
+              complemento: endereco.complemento?.trim() || null,
               estado: endereco.estado.toUpperCase(),
               id: endereco.idDoBanco ? endereco.idDoBanco : undefined, // reenviar ID REAL ao backend
               idDoBanco: undefined, // não faz parte do backend
@@ -483,15 +485,12 @@ export default function ClienteForm({
 
                   <div>
                     <label className="block text-xs font-medium mb-1">
-                      <span className="text-red-500">* </span>Complemento
+                      Complemento
                     </label>
                     <input
                       type="text"
                       maxLength={200}
-                      {...register(`enderecos.${index}.complemento`, {
-                        required: "Campo obrigatório.",
-                        //maxLength: { value: 200, message: "Máximo de 200 caracteres."},
-		              })}
+                      {...register(`enderecos.${index}.complemento`)}
                       className="w-full border border-gray-300 shadow-sm rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-gray-400"
                     />
 		            {msgComplemento && <p className="text-red-500 text-xs mt-1">{msgComplemento}</p>}

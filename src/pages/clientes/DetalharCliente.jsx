@@ -285,7 +285,7 @@ export default function DetalharCliente() {
                     <p className="font-medium text-gray-800 pr-24">
                       {end.logradouro}, {end.numero}
                     </p>
-                    <p className="text-gray-500 text-xs">Complemento: {end.complemento}</p>
+                    <p className="text-gray-500 text-xs">Complemento: {end.complemento || "-"}</p>
                     <p className="text-gray-600">
                       {end.bairro} - {end.cidade}/{end.estado}
                     </p>
