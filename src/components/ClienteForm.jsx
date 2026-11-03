@@ -156,7 +156,7 @@ export default function ClienteForm({
         documento: somenteDigitos(dados.documento),
         telefone: somenteDigitos(dados.telefone),
 
-        ...(dados.email?.trim() ? { email: dados.email.trim() } : {}),
+        email: dados.email?.trim() || null,
 
         enderecos: Array.isArray(dados.enderecos)
           ? dados.enderecos.map((endereco) => ({
