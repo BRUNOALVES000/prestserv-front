@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 
 import { listarAvaliadoresElegiveis } from "../../api/orcamentos";
@@ -97,6 +97,7 @@ const mapaCampos = {
   cliente: "Cliente",
   avaliador_responsavel: "Avaliador responsável",
   data_avaliacao: "Data da avaliação",
+  observacoes: "Observações da proposta",
   itens: "Itens do orçamento",
   servico: "Serviço",
   quantidade: "Quantidade",
@@ -356,6 +357,7 @@ export default function DefinicaoTecnicaForm({
     register,
     handleSubmit,
     reset,
+    control,
     formState: {
       errors,
       isSubmitting,
@@ -365,8 +367,11 @@ export default function DefinicaoTecnicaForm({
     defaultValues: {
       avaliador_responsavel: "",
       data_avaliacao: "",
+      observacoes: "",
     },
   });
+
+  const observacoes = useWatch({ control, name: "observacoes" });
 
 
   useEffect(() => {
@@ -383,6 +388,8 @@ export default function DefinicaoTecnicaForm({
       data_avaliacao:
         defaultValues.data_avaliacao ||
         "",
+
+      observacoes: defaultValues.observacoes || "",
     });
 
     setItens(
@@ -554,6 +561,8 @@ export default function DefinicaoTecnicaForm({
         data_avaliacao:
           dados.data_avaliacao,
 
+        observacoes: dados.observacoes.trim(),
+
         itens: itens.map(
           montarItemDefinicao
         ),
@@ -606,6 +615,10 @@ export default function DefinicaoTecnicaForm({
     extrairErros(
       erroServidor
     );
+
+  const erroObservacoes = Array.isArray(erroServidor?.observacoes)
+    ? erroServidor.observacoes.join(" ")
+    : null;
 
 
   const itemEmEdicao =
@@ -761,21 +774,34 @@ export default function DefinicaoTecnicaForm({
 
             {/* Observações */}
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-1">
-                Observações
+              <label
+                htmlFor="observacoes"
+                className="block text-sm font-medium mb-1"
+              >
+                Observações da proposta
               </label>
 
               <textarea
-                readOnly
-                value={
-                  defaultValues
-                    ?.observacoes ||
-                  ""
-                }
-                placeholder="Nenhuma observação."
-                rows={3}
-                className="w-full border border-gray-200 bg-gray-50 text-gray-600 shadow-sm rounded px-3 py-2 text-sm outline-none resize-none cursor-not-allowed"
+                id="observacoes"
+                {...register("observacoes")}
+                rows={4}
+                maxLength={1000}
+                placeholder="Escreva observações gerais que serão apresentadas ao cliente."
+                disabled={isSubmitting}
+                className="w-full border border-gray-300 bg-white shadow-sm rounded px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-400 resize-y disabled:bg-gray-100 disabled:cursor-not-allowed"
               />
+
+              <div className="flex justify-between gap-4 mt-1">
+                <div>
+                  {erroObservacoes && (
+                    <p className="text-red-500 text-xs">{erroObservacoes}</p>
+                  )}
+                </div>
+
+                <p className="text-xs text-gray-500">
+                  {(observacoes || "").length}/1000
+                </p>
+              </div>
             </div>
           </div>
         </div>

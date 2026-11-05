@@ -714,7 +714,7 @@ export default function AvaliacaoTecnicaForm({
             {/* Observações */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium mb-1">
-                Observações
+                Observações da proposta
               </label>
 
               <textarea

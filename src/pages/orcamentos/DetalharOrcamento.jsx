@@ -1864,7 +1864,7 @@ export default function DetalharOrcamento() {
 
             <div className="mt-5">
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">
-                Observações
+                Observações da proposta
               </span>
 
               <span className="text-gray-900 font-medium whitespace-pre-wrap">
