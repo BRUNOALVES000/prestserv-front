@@ -87,7 +87,6 @@ export default function ModaisAcaoOrdemServico({
         estaAberto
         {...CONFIRMACAO_ACAO_ORDEM_SERVICO[acao]}
         subtitulo={`Ordem de serviço Nº ${id}`}
-        textoFechar="Voltar"
         rotulosCampos={ROTULOS_CAMPOS_ORDEM_SERVICO}
         onFechar={onFechar}
         onConfirmar={() =>
@@ -107,7 +106,6 @@ export default function ModaisAcaoOrdemServico({
         estaAberto
         {...CONFIRMACAO_ACAO_ORDEM_SERVICO.CONCLUIR}
         subtitulo={`Ordem de serviço Nº ${id}`}
-        textoFechar="Voltar"
         rotulosCampos={ROTULOS_CAMPOS_ORDEM_SERVICO}
         onFechar={onFechar}
         onConfirmar={() =>
