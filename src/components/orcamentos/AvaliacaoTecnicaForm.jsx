@@ -15,7 +15,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
 import { ehNaoEncontrado } from "../../utils/mensagensErro";
-import { formatarData } from "../../utils/formatacao";
+import { formatarData, formatarEnderecoExecucao } from "../../utils/formatacao";
 import { MENSAGEM_ORCAMENTO_FORA_DO_ACESSO } from "../../constants/orcamentos";
 
 
@@ -184,44 +184,6 @@ function extrairErros(
         "Ocorreu um erro inesperado.",
     },
   ];
-}
-
-
-function formatarEnderecoExecucao(
-  orcamento
-) {
-  if (!orcamento) {
-    return "-";
-  }
-
-  return [
-    orcamento.logradouro_execucao,
-
-    orcamento.numero_execucao
-      ? `Nº ${orcamento.numero_execucao}`
-      : "",
-
-    orcamento.complemento_execucao,
-
-    orcamento.bairro_execucao
-      ? `Bairro: ${orcamento.bairro_execucao}`
-      : "",
-
-    orcamento.cidade_execucao &&
-    orcamento.estado_execucao
-      ? `${orcamento.cidade_execucao}/${orcamento.estado_execucao}`
-      : (
-          orcamento.cidade_execucao ||
-          orcamento.estado_execucao ||
-          ""
-        ),
-
-    orcamento.cep_execucao
-      ? `CEP: ${orcamento.cep_execucao}`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(", ") || "-";
 }
 
 

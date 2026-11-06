@@ -42,6 +42,7 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
+import { formatarCep } from "../../utils/formatacao";
 
 
 const mapaCampos = {
@@ -311,7 +312,7 @@ function formatarEndereco(
         ),
 
     endereco.cep
-      ? `CEP: ${endereco.cep}`
+      ? `CEP: ${formatarCep(endereco.cep)}`
       : "",
   ]
     .filter(Boolean)

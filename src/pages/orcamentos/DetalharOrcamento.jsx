@@ -26,6 +26,11 @@ import { temPermissao } from "../../utils/permissoes";
 import { useMensagemNavegacao } from "../../hooks/useMensagemNavegacao";
 import { ehNaoEncontrado } from "../../utils/mensagensErro";
 import { MENSAGEM_ORCAMENTO_FORA_DO_ACESSO } from "../../constants/orcamentos";
+import {
+  formatarCep,
+  formatarDocumento,
+  formatarTelefone,
+} from "../../utils/formatacao";
 
 const STATUS_ORCAMENTO_LABEL = {
   RASCUNHO: "Rascunho",
@@ -310,7 +315,7 @@ function formatarEnderecoExecucao(
           ),
 
       endereco.cep
-        ? `CEP: ${endereco.cep}`
+        ? `CEP: ${formatarCep(endereco.cep)}`
         : "",
     ]
       .filter(Boolean)
@@ -345,7 +350,7 @@ function formatarEnderecoExecucao(
         ),
 
     orcamento.cep_execucao
-      ? `CEP: ${orcamento.cep_execucao}`
+      ? `CEP: ${formatarCep(orcamento.cep_execucao)}`
       : "",
   ]
     .filter(Boolean)
@@ -1820,10 +1825,7 @@ export default function DetalharOrcamento() {
                   </span>
 
                   <span className="text-gray-900 font-medium">
-                    {
-                      orcamento
-                        .cliente_documento
-                    }
+                    {formatarDocumento(orcamento.cliente_documento)}
                   </span>
                 </div>
               )}
@@ -1836,10 +1838,7 @@ export default function DetalharOrcamento() {
                   </span>
 
                   <span className="text-gray-900 font-medium">
-                    {
-                      orcamento
-                        .cliente_telefone
-                    }
+                    {formatarTelefone(orcamento.cliente_telefone)}
                   </span>
                 </div>
               )}

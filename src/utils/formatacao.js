@@ -147,7 +147,7 @@ export function formatarEnderecoExecucao(registro) {
       registro.complemento_execucao,
       registro.bairro_execucao ? `Bairro: ${registro.bairro_execucao}` : "",
       cidadeEstado,
-      registro.cep_execucao ? `CEP: ${registro.cep_execucao}` : "",
+      registro.cep_execucao ? `CEP: ${formatarCep(registro.cep_execucao)}` : "",
     ]
       .filter(Boolean)
       .join(", ") || "-"

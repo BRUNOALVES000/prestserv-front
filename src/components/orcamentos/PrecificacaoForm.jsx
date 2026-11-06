@@ -19,6 +19,8 @@ import {
   UNIDADE_MEDIDA_SERVICO_LABEL,
 } from "../../constants/servicos";
 
+import { formatarEnderecoExecucao } from "../../utils/formatacao";
+
 
 const UNIDADE_MEDIDA_PRECIFICACAO_LABEL = {
   UNIDADE:
@@ -340,55 +342,6 @@ function formatarValor(
       maximumFractionDigits: 2,
     }
   );
-}
-
-
-function formatarEnderecoExecucao(
-  orcamento
-) {
-  if (!orcamento) {
-    return "-";
-  }
-
-
-  return [
-    orcamento
-      .logradouro_execucao,
-
-    orcamento
-      .numero_execucao
-      ? `Nº ${orcamento.numero_execucao}`
-      : "",
-
-    orcamento
-      .complemento_execucao,
-
-    orcamento
-      .bairro_execucao
-      ? `Bairro: ${orcamento.bairro_execucao}`
-      : "",
-
-    orcamento
-      .cidade_execucao &&
-    orcamento
-      .estado_execucao
-      ? `${orcamento.cidade_execucao}/${orcamento.estado_execucao}`
-      : (
-          orcamento
-            .cidade_execucao ||
-          orcamento
-            .estado_execucao ||
-          ""
-        ),
-
-    orcamento
-      .cep_execucao
-      ? `CEP: ${orcamento.cep_execucao}`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(", ") ||
-    "-";
 }
 
 
