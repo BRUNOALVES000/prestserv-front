@@ -5,6 +5,7 @@ import {
   desativarServico,
   reativarServico,
 } from "../../api/servicos";
+import ModalConfirmacao from "../../components/comum/ModalConfirmacao";
 import {
   TIPO_PRECO_SERVICO,
   TIPO_PRECO_SERVICO_LABEL,
@@ -57,6 +58,9 @@ export default function ListaServicos() {
   const [sucesso, setSucesso] = useState(null);
   const [atualizandoIds, setAtualizandoIds] = useState(() => new Set());
 
+  // Serviço da confirmação de ativar ou desativar (null com o modal fechado)
+  const [servicoConfirmacao, setServicoConfirmacao] = useState(null);
+
   async function carregarServicos() {
     try {
       setErro(null);
@@ -87,6 +91,8 @@ export default function ListaServicos() {
     });
   }, [servicos, busca]);
 
+  // Chamada pelo modal de confirmação. O erro sobe para o modal, que mostra
+  // a mensagem e continua aberto.
   async function alternarStatus(servico) {
     if (!servico?.id) return;
 
@@ -99,7 +105,6 @@ export default function ListaServicos() {
     });
 
     try {
-      setErro(null);
       setSucesso(null);
 
       const atualizado = servico.ativo
@@ -122,9 +127,6 @@ export default function ListaServicos() {
           ? "Serviço ativado com sucesso."
           : "Serviço desativado com sucesso."
       );
-    } catch (e) {
-      console.error("Erro ao alterar status do serviço:", e);
-      setErro("Não foi possível alterar o status do serviço.");
     } finally {
       setAtualizandoIds((anterior) => {
         const novoSet = new Set(anterior);
@@ -138,8 +140,23 @@ export default function ListaServicos() {
   const podeEditar = temPermissao(usuario, PERMISSAO.EDITAR_SERVICO);
   const podeVerPreco = temPermissao(usuario, PERMISSAO.VER_PRECOS_SERVICO);
 
+  // A confirmação desativa o serviço ativo e ativa o inativo.
+  const ehDesativacao = Boolean(servicoConfirmacao?.ativo);
+
   return (
     <div className="space-y-4">
+      <ModalConfirmacao
+        estaAberto={servicoConfirmacao !== null}
+        titulo={ehDesativacao ? "Desativar serviço" : "Ativar serviço"}
+        pergunta={`Deseja realmente ${ehDesativacao ? "desativar" : "ativar"} o serviço ${servicoConfirmacao?.nome}?`}
+        textoBotao={ehDesativacao ? "Desativar" : "Ativar"}
+        textoBotaoEnviando={ehDesativacao ? "Desativando..." : "Ativando..."}
+        cor={ehDesativacao ? "vermelho" : "verde"}
+        mensagemErroPadrao="Não foi possível alterar o status do serviço."
+        onFechar={() => setServicoConfirmacao(null)}
+        onConfirmar={() => alternarStatus(servicoConfirmacao)}
+      />
+
       {/* Título */}
       <h1 className="text-2xl font-bold mb-2">Catálogo de serviços</h1>
 
@@ -284,12 +301,7 @@ export default function ListaServicos() {
                         {podeEditar && (
                           <button
                             type="button"
-                            onClick={() => {
-                              const acao = servico.ativo ? "desativar" : "ativar";
-                              if (window.confirm(`Deseja realmente ${acao} o serviço ${servico.nome}?`)) {
-                                alternarStatus(servico);
-                              }
-                            }}
+                            onClick={() => setServicoConfirmacao(servico)}
                             disabled={estaAtualizando}
                             title={servico.ativo ? "Desativar serviço" : "Ativar serviço"}
                             className={`p-2 rounded-full transition-colors flex items-center justify-center

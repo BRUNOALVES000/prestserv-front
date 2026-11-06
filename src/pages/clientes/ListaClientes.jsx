@@ -5,6 +5,7 @@ import {
   desativarCliente,
   reativarCliente,
 } from "../../api/clientes";
+import ModalConfirmacao from "../../components/comum/ModalConfirmacao";
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
@@ -20,6 +21,9 @@ export default function ListaClientes() {
 
   // Guarda quais ids estão sendo atualizados (pra desabilitar botões individualmente)
   const [atualizandoIds, setAtualizandoIds] = useState(() => new Set());
+
+  // Cliente da confirmação de ativar ou desativar (null com o modal fechado)
+  const [clienteConfirmacao, setClienteConfirmacao] = useState(null);
 
   async function carregarClientes() {
     try {
@@ -52,6 +56,8 @@ export default function ListaClientes() {
     });
   }, [clientes, busca]);
 
+  // Chamada pelo modal de confirmação. O erro sobe para o modal, que mostra
+  // a mensagem e continua aberto.
   async function alternarStatus(cliente) {
     if (!cliente?.id) return;
 
@@ -64,7 +70,6 @@ export default function ListaClientes() {
     });
 
     try {
-      setErro(null);
       setSucesso(null);
 
       const atualizado = cliente.ativo
@@ -87,9 +92,6 @@ export default function ListaClientes() {
           ? "Cliente ativado com sucesso."
           : "Cliente desativado com sucesso."
       );
-    } catch (e) {
-      console.error("Erro ao alterar status do cliente:", e);
-      setErro("Não foi possível alterar o status do cliente.");
     } finally {
       setAtualizandoIds((anterior) => {
         const novoSet = new Set(anterior);
@@ -102,8 +104,23 @@ export default function ListaClientes() {
   const podeCadastrar = temPermissao(usuario, PERMISSAO.CADASTRAR_CLIENTE);
   const podeEditar = temPermissao(usuario, PERMISSAO.EDITAR_CLIENTE);
 
+  // A confirmação desativa o cliente ativo e ativa o inativo.
+  const ehDesativacao = Boolean(clienteConfirmacao?.ativo);
+
   return (
     <div className="space-y-4">
+      <ModalConfirmacao
+        estaAberto={clienteConfirmacao !== null}
+        titulo={ehDesativacao ? "Desativar cliente" : "Ativar cliente"}
+        pergunta={`Deseja realmente ${ehDesativacao ? "desativar" : "ativar"} o cliente ${clienteConfirmacao?.nome}?`}
+        textoBotao={ehDesativacao ? "Desativar" : "Ativar"}
+        textoBotaoEnviando={ehDesativacao ? "Desativando..." : "Ativando..."}
+        cor={ehDesativacao ? "vermelho" : "verde"}
+        mensagemErroPadrao="Não foi possível alterar o status do cliente."
+        onFechar={() => setClienteConfirmacao(null)}
+        onConfirmar={() => alternarStatus(clienteConfirmacao)}
+      />
+
       {/* Título */}
       <h1 className="text-2xl font-bold mb-2">Clientes</h1>
 
@@ -232,12 +249,7 @@ export default function ListaClientes() {
                         {podeEditar && (
                           <button
                             type="button"
-                            onClick={() => {
-                              const acao = cliente.ativo ? "desativar" : "ativar";
-                              if (window.confirm(`Deseja realmente ${acao} o cliente ${cliente.nome}?`)) {
-                                alternarStatus(cliente);
-                              }
-                            }}
+                            onClick={() => setClienteConfirmacao(cliente)}
                             disabled={estaAtualizando}
                             title={cliente.ativo ? "Desativar cliente" : "Ativar cliente"}
                             className={`p-2 rounded-full transition-colors flex items-center justify-center

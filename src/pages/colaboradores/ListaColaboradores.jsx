@@ -5,6 +5,7 @@ import {
   desativarColaborador,
   reativarColaborador,
 } from "../../api/colaboradores";
+import ModalConfirmacao from "../../components/comum/ModalConfirmacao";
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
@@ -49,6 +50,9 @@ export default function ListaColaboradores() {
   // Guarda quais ids estão sendo atualizados (pra desabilitar botões individualmente)
   const [atualizandoIds, setAtualizandoIds] = useState(() => new Set());
 
+  // Colaborador da confirmação de ativar ou desativar (null com o modal fechado)
+  const [colaboradorConfirmacao, setColaboradorConfirmacao] = useState(null);
+
   async function carregarColaboradores() {
     try {
       setErro(null);
@@ -87,6 +91,8 @@ export default function ListaColaboradores() {
     });
   }, [colaboradores, busca]);
 
+  // Chamada pelo modal de confirmação. O erro sobe para o modal, que mostra
+  // a mensagem e continua aberto.
   async function alternarStatus(colaborador) {
     if (!colaborador?.id) return;
 
@@ -99,7 +105,6 @@ export default function ListaColaboradores() {
     });
 
     try {
-      setErro(null);
       setSucesso(null);
 
       const atualizado = colaborador.ativo
@@ -122,9 +127,6 @@ export default function ListaColaboradores() {
           ? "Colaborador ativado com sucesso."
           : "Colaborador desativado com sucesso."
       );
-    } catch (e) {
-      console.error("Erro ao alterar status do colaborador:", e);
-      setErro("Não foi possível alterar o status do colaborador.");
     } finally {
       setAtualizandoIds((anterior) => {
         const novoSet = new Set(anterior);
@@ -137,8 +139,23 @@ export default function ListaColaboradores() {
   const podeCadastrar = temPermissao(usuario, PERMISSAO.CADASTRAR_COLABORADOR);
   const podeEditar = temPermissao(usuario, PERMISSAO.EDITAR_COLABORADOR);
 
+  // A confirmação desativa o colaborador ativo e ativa o inativo.
+  const ehDesativacao = Boolean(colaboradorConfirmacao?.ativo);
+
   return (
     <div className="space-y-4">
+      <ModalConfirmacao
+        estaAberto={colaboradorConfirmacao !== null}
+        titulo={ehDesativacao ? "Desativar colaborador" : "Ativar colaborador"}
+        pergunta={`Deseja realmente ${ehDesativacao ? "desativar" : "ativar"} o colaborador ${colaboradorConfirmacao?.nome}?`}
+        textoBotao={ehDesativacao ? "Desativar" : "Ativar"}
+        textoBotaoEnviando={ehDesativacao ? "Desativando..." : "Ativando..."}
+        cor={ehDesativacao ? "vermelho" : "verde"}
+        mensagemErroPadrao="Não foi possível alterar o status do colaborador."
+        onFechar={() => setColaboradorConfirmacao(null)}
+        onConfirmar={() => alternarStatus(colaboradorConfirmacao)}
+      />
+
       {/* Título */}
       <h1 className="text-2xl font-bold mb-2">Colaboradores</h1>
 
@@ -273,12 +290,7 @@ export default function ListaColaboradores() {
                         {podeEditar && (
                           <button
                             type="button"
-                            onClick={() => {
-                              const acao = colaborador.ativo ? "desativar" : "ativar";
-                              if (window.confirm(`Deseja realmente ${acao} o colaborador ${colaborador.nome}?`)) {
-                                alternarStatus(colaborador);
-                              }
-                            }}
+                            onClick={() => setColaboradorConfirmacao(colaborador)}
                             disabled={estaAtualizando}
                             title={colaborador.ativo ? "Desativar colaborador" : "Ativar colaborador"}
                             className={`p-2 rounded-full transition-colors flex items-center justify-center
