@@ -8,6 +8,11 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
+import {
+  formatarCep,
+  formatarDocumento,
+  formatarTelefone,
+} from "../../utils/formatacao";
 
 function formatarData(dataIso) {
   if (!dataIso) return "-";
@@ -247,12 +252,12 @@ export default function DetalharCliente() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Documento</span>
-              <span className="text-gray-900 font-medium">{cliente.documento}</span>
+              <span className="text-gray-900 font-medium">{formatarDocumento(cliente.documento)}</span>
             </div>
 
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Telefone</span>
-              <span className="text-gray-900 font-medium">{cliente.telefone}</span>
+              <span className="text-gray-900 font-medium">{formatarTelefone(cliente.telefone)}</span>
             </div>
 
             <div>
@@ -290,7 +295,7 @@ export default function DetalharCliente() {
                       {end.bairro} - {end.cidade}/{end.estado}
                     </p>
                     <p className="text-gray-500 text-xs font-mono mt-2">
-                      CEP: {end.cep}
+                      CEP: {formatarCep(end.cep)}
                     </p>
                   </div>
                 </div>

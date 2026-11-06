@@ -8,6 +8,7 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
+import { formatarTelefone, telefoneContemBusca } from "../../utils/formatacao";
 
 function normalizarTextoComparacao(valor) {
   return (valor || "")
@@ -73,7 +74,6 @@ export default function ListaColaboradores() {
 
     return colaboradores.filter((colaborador) => {
       const nome = normalizarTextoComparacao(colaborador?.nome);
-      const telefone = String(colaborador?.telefone || "");
       const cargo = normalizarTextoComparacao(formatarCargo(colaborador?.cargo, colaborador?.acesso_sistema));
       //const nome = (colaborador?.nome || "").toLowerCase();
       //const telefone = String(colaborador?.telefone || "");
@@ -81,7 +81,7 @@ export default function ListaColaboradores() {
 
       return (
         nome.includes(termoBusca) ||
-        telefone.includes(termoBusca) ||
+        telefoneContemBusca(colaborador?.telefone, termoBusca) ||
         cargo.includes(termoBusca)
       );
     });
@@ -239,8 +239,8 @@ export default function ListaColaboradores() {
                     <td className="px-4 py-3 font-medium truncate max-w-0" title={colaborador.nome}>
                       {colaborador.nome}
                     </td>
-                    <td className="px-4 py-3 truncate max-w-0" title={colaborador.telefone}>
-                      {colaborador.telefone}
+                    <td className="px-4 py-3 truncate max-w-0" title={formatarTelefone(colaborador.telefone)}>
+                      {formatarTelefone(colaborador.telefone)}
                     </td>
                     <td className="px-4 py-3 truncate max-w-0" title={cargoExibicao}>
                       {cargoExibicao}

@@ -9,6 +9,11 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
+import {
+  formatarCep,
+  formatarDocumento,
+  formatarTelefone,
+} from "../../utils/formatacao";
 
 function formatarData(dataIso) {
   if (!dataIso) return "-";
@@ -323,12 +328,12 @@ export default function DetalharColaborador() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">CPF</span>
-              <span className="text-gray-900 font-medium">{colaborador.documento}</span>
+              <span className="text-gray-900 font-medium">{formatarDocumento(colaborador.documento)}</span>
             </div>
 
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Telefone</span>
-              <span className="text-gray-900 font-medium">{colaborador.telefone}</span>
+              <span className="text-gray-900 font-medium">{formatarTelefone(colaborador.telefone)}</span>
             </div>
 
             <div>
@@ -387,7 +392,7 @@ export default function DetalharColaborador() {
                   {colaborador.endereco.bairro} - {colaborador.endereco.cidade}/{colaborador.endereco.estado}
                 </p>
                 <p className="text-gray-500 text-xs font-mono mt-2">
-                  CEP: {colaborador.endereco.cep}
+                  CEP: {formatarCep(colaborador.endereco.cep)}
                 </p>
               </div>
             </div>

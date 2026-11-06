@@ -8,6 +8,7 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
+import { formatarTelefone, telefoneContemBusca } from "../../utils/formatacao";
 
 export default function ListaClientes() {
   const { usuario } = useAuth();
@@ -44,8 +45,10 @@ export default function ListaClientes() {
 
     return clientes.filter((cliente) => {
       const nome = (cliente?.nome || "").toLowerCase();
-      const telefone = String(cliente?.telefone || "");
-      return nome.includes(termoBusca) || telefone.includes(termoBusca);
+      return (
+        nome.includes(termoBusca) ||
+        telefoneContemBusca(cliente?.telefone, termoBusca)
+      );
     });
   }, [clientes, busca]);
 
@@ -198,8 +201,8 @@ export default function ListaClientes() {
                     <td className="px-4 py-3 font-medium truncate max-w-0" title={cliente.nome}>
                       {cliente.nome}
                     </td>
-                    <td className="px-4 py-3 truncate max-w-0" title={cliente.telefone}>
-                      {cliente.telefone}
+                    <td className="px-4 py-3 truncate max-w-0" title={formatarTelefone(cliente.telefone)}>
+                      {formatarTelefone(cliente.telefone)}
                     </td>
                     <td className="px-4 py-3 text-center">
                       <span
