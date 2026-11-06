@@ -152,8 +152,8 @@ function ConteudoModalRascunho({
         }
       }}
     >
-      <div className="w-full max-w-2xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-hidden">
-        <div className="p-5 overflow-y-auto">
+      <div className="w-full max-w-2xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-y-auto">
+        <div className="p-5">
           {/* Cabeçalho */}
           <div className="flex items-start justify-between gap-4 mb-4">
             <div className="flex items-start gap-2">

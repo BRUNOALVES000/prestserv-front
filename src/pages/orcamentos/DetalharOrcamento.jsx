@@ -393,7 +393,7 @@ function ItemDetalhesModal({
         }
       }}
     >
-      <div className="w-full max-w-2xl md:ml-64 bg-white rounded-lg shadow-xl overflow-hidden">
+      <div className="w-full max-w-2xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-y-auto">
         <div className="p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-800">

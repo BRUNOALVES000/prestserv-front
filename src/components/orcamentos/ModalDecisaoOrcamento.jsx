@@ -350,7 +350,7 @@ export default function ModalDecisaoOrcamento({
         }
       }}
     >
-      <div className="w-full max-w-xl md:ml-64 bg-white rounded-lg shadow-xl overflow-hidden">
+      <div className="w-full max-w-xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-y-auto">
         <div className="p-5">
           {/* Cabeçalho */}
           <div className="flex items-start justify-between gap-4 mb-5">
