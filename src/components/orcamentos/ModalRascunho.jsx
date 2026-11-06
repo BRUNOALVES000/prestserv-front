@@ -28,23 +28,16 @@ const MOTIVOS_RASCUNHO = [
 ];
 
 
-export function ModalRascunho({
-  estaAberto,
+function ConteudoModalRascunho({
   onFechar,
   onConfirmar,
-  motivoInicial = "",
-  descricaoInicial = "",
-  salvando = false,
+  motivoInicial,
+  descricaoInicial,
+  salvando,
 }) {
-  const [
-    motivo,
-    setMotivo,
-  ] = useState("");
+  const [motivo, setMotivo] = useState(motivoInicial || "");
 
-  const [
-    descricao,
-    setDescricao,
-  ] = useState("");
+  const [descricao, setDescricao] = useState(descricaoInicial || "");
 
   const [
     erro,
@@ -53,44 +46,9 @@ export function ModalRascunho({
 
 
   /*
-   * Sempre que o modal for aberto,
-   * carregamos os valores atuais.
-   *
-   * Na criação normalmente estarão
-   * vazios.
-   *
-   * Na edição de um RASCUNHO podem
-   * existir motivo e descrição anteriores.
-   */
-  useEffect(() => {
-    if (!estaAberto) {
-      return;
-    }
-
-    setMotivo(
-      motivoInicial || ""
-    );
-
-    setDescricao(
-      descricaoInicial || ""
-    );
-
-    setErro(null);
-  }, [
-    estaAberto,
-    motivoInicial,
-    descricaoInicial,
-  ]);
-
-
-  /*
    * Permite fechar o modal com Escape.
    */
   useEffect(() => {
-    if (!estaAberto) {
-      return;
-    }
-
     function fecharComEscape(
       event
     ) {
@@ -113,16 +71,7 @@ export function ModalRascunho({
         fecharComEscape
       );
     };
-  }, [
-    estaAberto,
-    onFechar,
-    salvando,
-  ]);
-
-
-  if (!estaAberto) {
-    return null;
-  }
+  }, [onFechar, salvando]);
 
 
   function selecionarMotivo(
@@ -407,5 +356,34 @@ export function ModalRascunho({
         </div>
       </div>
     </div>
+  );
+}
+
+
+/*
+ * Montado só com o modal aberto: cada abertura começa sem erro e com a
+ * justificativa que está no formulário, vazia na criação, a gravada na
+ * edição de um rascunho ou a informada antes de um erro ao salvar.
+ */
+export function ModalRascunho({
+  estaAberto,
+  onFechar,
+  onConfirmar,
+  motivoInicial = "",
+  descricaoInicial = "",
+  salvando = false,
+}) {
+  if (!estaAberto) {
+    return null;
+  }
+
+  return (
+    <ConteudoModalRascunho
+      onFechar={onFechar}
+      onConfirmar={onConfirmar}
+      motivoInicial={motivoInicial}
+      descricaoInicial={descricaoInicial}
+      salvando={salvando}
+    />
   );
 }

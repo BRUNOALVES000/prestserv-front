@@ -1,54 +1,20 @@
-import React, {
-  useEffect,
-  useState,
-} from "react";
+import React, { useState } from "react";
 
 
-export default function ModalAvaliacaoTecnica({
-  estaAberto,
+function ConteudoModalAvaliacaoTecnica({
   item,
   avaliadorResponsavelNome,
   dataAvaliacao,
-  parecerInicial = "",
+  parecerInicial,
   onFechar,
   onConfirmar,
 }) {
-  const [
-    parecerTecnico,
-    setParecerTecnico,
-  ] = useState("");
+  const [parecerTecnico, setParecerTecnico] = useState(parecerInicial || "");
 
   const [
     erro,
     setErro,
   ] = useState(null);
-
-
-  useEffect(() => {
-    if (!estaAberto) {
-      return;
-    }
-
-    setParecerTecnico(
-      parecerInicial || ""
-    );
-
-    setErro(
-      null
-    );
-  }, [
-    estaAberto,
-    parecerInicial,
-    item,
-  ]);
-
-
-  if (
-    !estaAberto ||
-    !item
-  ) {
-    return null;
-  }
 
 
   function confirmar() {
@@ -283,5 +249,36 @@ export default function ModalAvaliacaoTecnica({
         </div>
       </div>
     </div>
+  );
+}
+
+
+/*
+ * Montado só com o modal aberto e com a chave do item: cada abertura
+ * começa sem erro e com o parecer já confirmado para o item, ou vazio.
+ */
+export default function ModalAvaliacaoTecnica({
+  estaAberto,
+  item,
+  avaliadorResponsavelNome,
+  dataAvaliacao,
+  parecerInicial = "",
+  onFechar,
+  onConfirmar,
+}) {
+  if (!estaAberto || !item) {
+    return null;
+  }
+
+  return (
+    <ConteudoModalAvaliacaoTecnica
+      key={item.id}
+      item={item}
+      avaliadorResponsavelNome={avaliadorResponsavelNome}
+      dataAvaliacao={dataAvaliacao}
+      parecerInicial={parecerInicial}
+      onFechar={onFechar}
+      onConfirmar={onConfirmar}
+    />
   );
 }
