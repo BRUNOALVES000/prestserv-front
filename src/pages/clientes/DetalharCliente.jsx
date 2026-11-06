@@ -257,7 +257,7 @@ export default function DetalharCliente() {
 
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">E-mail</span>
-              <span className="text-gray-900 font-medium">{cliente.email || "-"}</span>
+              <span className="text-gray-900 font-medium break-all">{cliente.email || "-"}</span>
             </div>
 
             <div>

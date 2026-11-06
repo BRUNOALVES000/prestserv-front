@@ -333,7 +333,7 @@ export default function DetalharColaborador() {
 
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">E-mail</span>
-              <span className="text-gray-900 font-medium">{colaborador.email || "-"}</span>
+              <span className="text-gray-900 font-medium break-all">{colaborador.email || "-"}</span>
             </div>
 
             <div>
@@ -376,10 +376,10 @@ export default function DetalharColaborador() {
           {!colaborador.endereco ? (
             <p className="text-sm text-gray-500 italic">Nenhum endereço encontrado.</p>
           ) : (
-            <div className="w-96 border border-gray-400 rounded-lg p-4 bg-gray-50 relative shadow-sm shadow-blue-100">
+            <div className="w-full max-w-96 border border-gray-400 rounded-lg p-4 bg-gray-50 shadow-sm shadow-blue-100">
 
               <div className="text-sm space-y-1 mt-1 break-words">
-                <p className="font-medium text-gray-800 pr-24">
+                <p className="font-medium text-gray-800">
                   {colaborador.endereco.logradouro}, {colaborador.endereco.numero}
                 </p>
                 <p className="text-gray-500 text-xs">Complemento: {colaborador.endereco.complemento || "-"}</p>

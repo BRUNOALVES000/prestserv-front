@@ -82,7 +82,9 @@ export default function MeuPerfil() {
 
                 <Campo rotulo="Telefone">{colaborador.telefone || "-"}</Campo>
 
-                <Campo rotulo="E-mail">{colaborador.email || "-"}</Campo>
+                <Campo rotulo="E-mail" classeValor="break-all">
+                  {colaborador.email || "-"}
+                </Campo>
               </div>
             </section>
 
@@ -139,7 +141,9 @@ export default function MeuPerfil() {
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
-              <Campo rotulo="E-mail">{perfil.email || "-"}</Campo>
+              <Campo rotulo="E-mail" classeValor="break-all">
+                {perfil.email || "-"}
+              </Campo>
             </div>
 
             <p className="text-sm text-gray-500 italic">
