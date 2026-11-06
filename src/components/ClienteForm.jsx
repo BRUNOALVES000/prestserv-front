@@ -573,7 +573,7 @@ export default function ClienteForm({
             to={modoEdicao && defaultValues.id ? `/clientes/${defaultValues.id}` : "/clientes"}
             className="px-4 py-2 border border-gray-300 bg-gray-200 text-gray-500 rounded hover:bg-gray-300 transition-colors flex items-center justify-center text-sm font-medium outline-none focus:bg-gray-300 focus:ring-2 focus:ring-gray-200"
           >
-            Cancelar
+            Voltar
           </Link>
         )}
 

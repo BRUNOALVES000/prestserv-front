@@ -2051,9 +2051,7 @@ export default function OrcamentoForm({
             }
             className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium outline-none focus:bg-blue-700 focus:ring-2 focus:ring-blue-500"
           >
-            {salvando
-              ? "Salvando..."
-              : "Salvar"}
+            {salvando ? "Salvando..." : modoEdicao ? "Salvar" : "Cadastrar"}
           </button>
         </div>
       </form>
