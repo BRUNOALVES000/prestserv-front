@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { formatarData } from "../../utils/formatacao";
 
 
 function ConteudoModalAvaliacaoTecnica({
@@ -164,12 +165,9 @@ function ConteudoModalAvaliacaoTecnica({
                 </label>
 
                 <input
-                  type="date"
+                  type="text"
                   readOnly
-                  value={
-                    dataAvaliacao ||
-                    ""
-                  }
+                  value={formatarData(dataAvaliacao)}
                   className="w-full border border-gray-200 bg-gray-100 text-gray-600 shadow-sm rounded px-3 py-2 text-sm outline-none cursor-not-allowed"
                 />
               </div>

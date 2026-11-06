@@ -15,6 +15,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
 import { ehNaoEncontrado } from "../../utils/mensagensErro";
+import { formatarData } from "../../utils/formatacao";
 import { MENSAGEM_ORCAMENTO_FORA_DO_ACESSO } from "../../constants/orcamentos";
 
 
@@ -675,13 +676,9 @@ export default function AvaliacaoTecnicaForm({
               </label>
 
               <input
-                type="date"
+                type="text"
                 readOnly
-                value={
-                  defaultValues
-                    ?.data_avaliacao ||
-                  ""
-                }
+                value={formatarData(defaultValues?.data_avaliacao)}
                 className="w-full border border-gray-200 bg-gray-50 text-gray-600 shadow-sm rounded px-3 py-2 text-sm outline-none cursor-not-allowed"
               />
             </div>
