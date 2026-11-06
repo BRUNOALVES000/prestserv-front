@@ -6,6 +6,7 @@ import { listarAvaliadoresElegiveis } from "../../api/orcamentos";
 import { listarServicos } from "../../api/servicos";
 
 import ItemOrcamentoModal from "./ItemOrcamentoModal";
+import { formatarEnderecoExecucao } from "../../utils/formatacao";
 
 
 const TIPO_PRECO_LABEL = {
@@ -116,44 +117,6 @@ function formatarData(data) {
   }
 
   return dataObj.toLocaleDateString("pt-BR");
-}
-
-
-function formatarEnderecoExecucao(orcamento) {
-  if (!orcamento) {
-    return "";
-  }
-
-  const endereco = [
-    orcamento.logradouro_execucao,
-
-    orcamento.numero_execucao
-      ? `Nº ${orcamento.numero_execucao}`
-      : "",
-
-    orcamento.complemento_execucao,
-
-    orcamento.bairro_execucao
-      ? `Bairro: ${orcamento.bairro_execucao}`
-      : "",
-
-    orcamento.cidade_execucao &&
-    orcamento.estado_execucao
-      ? `${orcamento.cidade_execucao}-${orcamento.estado_execucao}`
-      : (
-          orcamento.cidade_execucao ||
-          orcamento.estado_execucao ||
-          ""
-        ),
-
-    orcamento.cep_execucao
-      ? `CEP: ${orcamento.cep_execucao}`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(", ");
-
-  return endereco || "-";
 }
 
 
