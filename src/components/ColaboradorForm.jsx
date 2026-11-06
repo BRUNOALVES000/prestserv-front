@@ -220,7 +220,7 @@ export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = 
       {/* Cabeçalho */}
       <div>
         <h1 className="text-2xl font-bold">
-          {modoEdicao ? "Editar Colaborador" : "Novo Colaborador"}
+          {modoEdicao ? "Editar colaborador" : "Novo colaborador"}
         </h1>
       </div>
 

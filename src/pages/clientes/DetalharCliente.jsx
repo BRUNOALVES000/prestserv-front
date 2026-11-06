@@ -242,7 +242,7 @@ export default function DetalharCliente() {
         )}
 
         <section>
-          <h2 className="text-lg font-semibold border-b border-gray-400 pb-2 mb-4 text-gray-700">Dados Pessoais</h2>
+          <h2 className="text-lg font-semibold border-b border-gray-400 pb-2 mb-4 text-gray-700">Dados pessoais</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
             <div>

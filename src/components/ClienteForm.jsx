@@ -202,7 +202,7 @@ export default function ClienteForm({
       {/* Cabeçalho */}
       <div>
         <h1 className="text-2xl font-bold">
-          {modoEdicao ? "Editar Cliente" : "Novo Cliente"}
+          {modoEdicao ? "Editar cliente" : "Novo cliente"}
         </h1>
       </div>
 

@@ -188,7 +188,7 @@ export default function ServicoForm({ onSubmit, defaultValues, modoEdicao = fals
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">
-          {modoEdicao ? "Editar Serviço" : "Novo Serviço"}
+          {modoEdicao ? "Editar serviço" : "Novo serviço"}
         </h1>
       </div>
 

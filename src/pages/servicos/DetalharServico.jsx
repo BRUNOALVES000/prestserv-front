@@ -286,7 +286,7 @@ export default function DetalharServico() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
             <div>
-              <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Tipo de Preço</span>
+              <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Tipo de preço</span>
               <span className="text-gray-900 font-medium">{formatarTipoPreco(servico.tipo_preco)}</span>
             </div>
 
