@@ -8,11 +8,18 @@ import {
 } from "../../utils/orcamentoAcoes";
 
 
+/*
+ * Na lista de orçamentos, o e-mail do cliente chega depois da abertura do
+ * modal: carregandoEmail e erroCarregamentoEmail mostram essa carga na opção
+ * E-mail, que só fica disponível quando o e-mail chega.
+ */
 export default function ModalEnvioOrcamento({
   estaAberto,
   onFechar,
   onConfirmar,
   orcamento = null,
+  carregandoEmail = false,
+  erroCarregamentoEmail = null,
 }) {
   const [
     formaEnvio,
@@ -401,7 +408,15 @@ export default function ModalEnvioOrcamento({
                       E-mail
                     </span>
 
-                    {possuiEmail ? (
+                    {carregandoEmail ? (
+                      <p className="text-sm text-gray-600 mt-1">
+                        Carregando o e-mail do cliente...
+                      </p>
+                    ) : erroCarregamentoEmail ? (
+                      <p className="text-sm text-red-600 mt-1">
+                        {erroCarregamentoEmail}
+                      </p>
+                    ) : possuiEmail ? (
                       <>
                         <p className="text-sm text-gray-600 mt-1">
                           O sistema enviará a proposta comercial em PDF para:

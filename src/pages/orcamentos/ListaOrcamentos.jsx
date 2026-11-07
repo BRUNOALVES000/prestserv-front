@@ -148,15 +148,8 @@ function SelosOrcamento({ orcamento }) {
  * pelas permissões e, na avaliação técnica, pelo avaliador responsável. O
  * envio e a decisão só abrem os modais.
  */
-function AcoesOrcamento({
-  orcamento,
-  usuario,
-  carregandoEnvioId,
-  onEnviar,
-  onDecidir,
-}) {
+function AcoesOrcamento({ orcamento, usuario, onEnviar, onDecidir }) {
   const acoes = obterAcoesDisponiveisOrcamento(orcamento, usuario);
-  const carregandoEnvio = carregandoEnvioId === orcamento.id;
 
   return (
     <div className="flex items-center justify-end xl:justify-center gap-2">
@@ -286,7 +279,7 @@ function AcoesOrcamento({
         <button
           type="button"
           onClick={() => onEnviar(orcamento)}
-          disabled={orcamento.esta_vencido || carregandoEnvio}
+          disabled={orcamento.esta_vencido}
           title={
             orcamento.esta_vencido
               ? "Orçamento vencido. O envio não pode ser realizado."
@@ -294,37 +287,20 @@ function AcoesOrcamento({
           }
           className="p-2 text-orange-600 hover:text-orange-800 hover:bg-orange-100 rounded-full transition-colors focus:bg-orange-100 focus:outline-none flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {carregandoEnvio ? (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="size-6 animate-spin"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M16.023 9.348h4.992V4.356m-2.61 14.038A9 9 0 1 1 21 12"
-              />
-            </svg>
-          ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={1.5}
-              stroke="currentColor"
-              className="size-6"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M21.75 6.75v10.5A2.25 2.25 0 0 1 19.5 19.5h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0-8.69 5.793a1.875 1.875 0 0 1-2.12 0L2.25 6.75"
-              />
-            </svg>
-          )}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            className="size-6"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M21.75 6.75v10.5A2.25 2.25 0 0 1 19.5 19.5h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0-8.69 5.793a1.875 1.875 0 0 1-2.12 0L2.25 6.75"
+            />
+          </svg>
         </button>
       )}
 
@@ -367,10 +343,10 @@ export function ListaOrcamentos() {
   const [filtroStatus, setFiltroStatus] = useState("TODOS");
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
-  const [orcamentoEnvio, setOrcamentoEnvio] = useState(null);
-  const [carregandoEnvioId, setCarregandoEnvioId] = useState(null);
+  // Envio aberto: o orçamento da lista e a carga do e-mail do cliente (null
+  // com o modal fechado)
+  const [envio, setEnvio] = useState(null);
   const [orcamentoDecisao, setOrcamentoDecisao] = useState(null);
-  const [erroAcao, setErroAcao] = useState(null);
   const [mensagemSucesso, setMensagemSucesso] = useMensagemNavegacao();
 
   async function carregarOrcamentos() {
@@ -405,96 +381,46 @@ export function ListaOrcamentos() {
   }, []);
 
 
-  async function abrirEnvio(
-    orcamento
-  ) {
-    if (
-      orcamento.esta_vencido
-    ) {
-      return;
-    }
+  /*
+   * O modal do envio abre na hora, com os dados da lista. O e-mail do
+   * cliente só vem no detalhe, por isso é buscado com o modal aberto; até
+   * ele chegar, só o envio manual fica disponível. A resposta só vale se o
+   * modal continuar aberto para o mesmo orçamento.
+   */
+  function abrirEnvio(orcamento) {
+    setEnvio({ orcamento, carregandoEmail: true, erroCarregamentoEmail: null });
 
-
-    try {
-      setErroAcao(
-        null
-      );
-
-      setCarregandoEnvioId(
-        orcamento.id
-      );
-
-
-      /*
-      * A listagem não contém o snapshot
-      * de e-mail do cliente.
-      *
-      * Carregamos o detalhe antes de
-      * apresentar o modal.
-      */
-      const detalhes =
-        await buscarOrcamento(
-          orcamento.id
+    buscarOrcamento(orcamento.id)
+      .then((detalhes) => {
+        setEnvio((atual) =>
+          atual?.orcamento.id === orcamento.id
+            ? {
+                orcamento: {
+                  ...atual.orcamento,
+                  cliente_email: detalhes.cliente_email,
+                },
+                carregandoEmail: false,
+                erroCarregamentoEmail: null,
+              }
+            : atual,
         );
+      })
+      .catch((error) => {
+        console.error("Erro ao carregar o e-mail do cliente:", error);
 
-
-      /*
-      * O backend continua sendo autoridade,
-      * mas evitamos abrir o modal se o estado
-      * mudou desde a última listagem.
-      */
-      if (
-        detalhes.status !==
-        "A_ENVIAR"
-      ) {
-        setErroAcao(
-          "O orçamento não está mais disponível para envio."
+        setEnvio((atual) =>
+          atual?.orcamento.id === orcamento.id
+            ? {
+                ...atual,
+                carregandoEmail: false,
+                erroCarregamentoEmail: obterMensagemErroOrcamento(
+                  error,
+                  "Não foi possível carregar o e-mail do cliente.",
+                ),
+              }
+            : atual,
         );
-
-        setOrcamentos(
-          (
-            orcamentosAtuais
-          ) =>
-            orcamentosAtuais.map(
-              (item) =>
-                item.id ===
-                detalhes.id
-                  ? {
-                      ...item,
-                      status:
-                        detalhes.status,
-                      esta_vencido:
-                        detalhes.esta_vencido,
-                    }
-                  : item
-            )
-        );
-
-        return;
-      }
-
-
-      setOrcamentoEnvio(
-        detalhes
-      );
-    } catch (error) {
-      console.error(
-        "Erro ao carregar orçamento para envio:",
-        error
-      );
-
-
-      setErroAcao(
-        obterMensagemErroOrcamento(
-          error,
-          "Não foi possível carregar os dados do orçamento para envio."
-        )
-      );
-    } finally {
-      setCarregandoEnvioId(
-        null
-      );
-    }
+      });
   }
 
 
@@ -503,7 +429,7 @@ export function ListaOrcamentos() {
   ) {
     const resultado =
       await processarEnvioOrcamento(
-        orcamentoEnvio.id,
+        envio.orcamento.id,
         dados.forma_envio
       );
 
@@ -519,7 +445,7 @@ export function ListaOrcamentos() {
         orcamentosAtuais.map(
           (item) =>
             item.id ===
-            orcamentoEnvio.id
+            envio.orcamento.id
               ? {
                   ...item,
 
@@ -645,22 +571,12 @@ export function ListaOrcamentos() {
   return (
     <>
       <ModalEnvioOrcamento
-        estaAberto={
-          Boolean(
-            orcamentoEnvio
-          )
-        }
-        onFechar={() =>
-          setOrcamentoEnvio(
-            null
-          )
-        }
-        onConfirmar={
-          confirmarEnvioLista
-        }
-        orcamento={
-          orcamentoEnvio
-        }
+        estaAberto={Boolean(envio)}
+        onFechar={() => setEnvio(null)}
+        onConfirmar={confirmarEnvioLista}
+        orcamento={envio?.orcamento}
+        carregandoEmail={envio?.carregandoEmail}
+        erroCarregamentoEmail={envio?.erroCarregamentoEmail}
       />
 
       <ModalDecisaoOrcamento
@@ -819,8 +735,6 @@ export function ListaOrcamentos() {
         )}
 
 
-        {erroAcao && <CaixaMensagem>{erroAcao}</CaixaMensagem>}
-
         {mensagemSucesso && (
           <CaixaMensagem
             tipo="sucesso"
@@ -955,7 +869,6 @@ export function ListaOrcamentos() {
                           <AcoesOrcamento
                             orcamento={orcamento}
                             usuario={usuario}
-                            carregandoEnvioId={carregandoEnvioId}
                             onEnviar={abrirEnvio}
                             onDecidir={setOrcamentoDecisao}
                           />
@@ -1007,7 +920,6 @@ export function ListaOrcamentos() {
                   <AcoesOrcamento
                     orcamento={orcamento}
                     usuario={usuario}
-                    carregandoEnvioId={carregandoEnvioId}
                     onEnviar={abrirEnvio}
                     onDecidir={setOrcamentoDecisao}
                   />
