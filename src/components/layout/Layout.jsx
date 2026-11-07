@@ -8,7 +8,7 @@ export default function Layout() {
   const [menuAberto, setMenuAberto] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-100 flex overflow-hidden">
+    <div className="h-dvh bg-gray-100 flex overflow-hidden">
       {menuAberto && (
         <div
           className="fixed inset-0 z-20 bg-black/50 transition-opacity md:hidden"

@@ -88,7 +88,7 @@ export default function Login() {
                 </svg>
               </div>
               <div className="ml-3">
-                <h3 className="text-sm font-bold text-red-800">Falha na Autenticação</h3>
+                <h3 className="text-sm font-bold text-red-800">Falha na autenticação</h3>
                 <p className="mt-1 text-sm text-red-700">{erro}</p>
               </div>
             </div>

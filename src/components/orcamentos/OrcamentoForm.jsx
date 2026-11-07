@@ -4,9 +4,7 @@ import React, {
   useState,
 } from "react";
 
-import {
-  useForm,
-} from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import {
   Link,
@@ -36,6 +34,8 @@ import {
 
 import ModalCadastroCliente from "./ModalCadastroCliente";
 
+import ModalConfirmacao from "../comum/ModalConfirmacao";
+
 import {
   TIPO_PRECO_SERVICO,
   TIPO_PRECO_SERVICO_LABEL,
@@ -44,6 +44,7 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
+import { formatarCep } from "../../utils/formatacao";
 
 
 const mapaCampos = {
@@ -52,7 +53,7 @@ const mapaCampos = {
 
   cliente: "Cliente",
   endereco_cliente: "Local de execução",
-  observacoes: "Observações",
+  observacoes: "Observações da proposta",
 
   motivo_rascunho:
     "Justificativa do rascunho",
@@ -313,7 +314,7 @@ function formatarEndereco(
         ),
 
     endereco.cep
-      ? `CEP: ${endereco.cep}`
+      ? `CEP: ${formatarCep(endereco.cep)}`
       : "",
   ]
     .filter(Boolean)
@@ -441,6 +442,7 @@ export default function OrcamentoForm({
     setValue,
     watch,
     getValues,
+    control,
 
     formState: {
       isSubmitting,
@@ -560,6 +562,13 @@ export default function OrcamentoForm({
   const [modalClienteAberto, setModalClienteAberto] = useState(false);
 
 
+  /*
+   * Controle da confirmação de remoção de item: o índice do item, ou null
+   * com o modal fechado.
+   */
+  const [indiceItemRemocao, setIndiceItemRemocao] = useState(null);
+
+
   const clienteId =
     watch(
       "cliente"
@@ -579,6 +588,8 @@ export default function OrcamentoForm({
     watch(
       "descricao_motivo_rascunho"
     );
+
+  const observacoes = useWatch({ control, name: "observacoes" });
 
 
   /*
@@ -875,11 +886,18 @@ export default function OrcamentoForm({
         ]
       : null;
 
+  const itemRemocao =
+    indiceItemRemocao !== null ? itens[indiceItemRemocao] : null;
+
 
   const mensagensErro =
     extrairErros(
       erroServidor
     );
+
+  const erroObservacoes = Array.isArray(erroServidor?.observacoes)
+    ? erroServidor.observacoes.join(" ")
+    : null;
 
 
   async function selecionarCliente(
@@ -1102,25 +1120,12 @@ export default function OrcamentoForm({
   }
 
 
+  /*
+   * Chamada pelo modal de confirmação da remoção.
+   */
   function removerItem(
     indice
   ) {
-    const item =
-      itens[indice];
-
-    const nome =
-      item?.nome_servico ||
-      "este item";
-
-    const confirmou =
-      window.confirm(
-        `Remover "${nome}" do orçamento?`
-      );
-
-    if (!confirmou) {
-      return;
-    }
-
     setItens(
       (itensAtuais) =>
         itensAtuais.filter(
@@ -1505,6 +1510,18 @@ export default function OrcamentoForm({
       />
 
 
+      <ModalConfirmacao
+        estaAberto={indiceItemRemocao !== null}
+        titulo="Remover item"
+        pergunta={`Remover "${itemRemocao?.nome_servico || "este item"}" do orçamento?`}
+        textoBotao="Remover"
+        textoBotaoEnviando="Removendo..."
+        cor="vermelho"
+        onFechar={() => setIndiceItemRemocao(null)}
+        onConfirmar={() => removerItem(indiceItemRemocao)}
+      />
+
+
       <form
         onSubmit={
           handleSubmit(
@@ -1751,21 +1768,38 @@ export default function OrcamentoForm({
 
             {/* Observações */}
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Observações
+              <label
+                htmlFor="observacoes"
+                className="block text-sm font-medium mb-1"
+              >
+                Observações da proposta
               </label>
 
               <textarea
+                id="observacoes"
                 {...register(
                   "observacoes"
                 )}
                 rows={4}
-                placeholder="Observações gerais do orçamento..."
+                maxLength={1000}
+                placeholder="Escreva observações gerais que serão apresentadas ao cliente."
                 disabled={
                   salvando
                 }
                 className="w-full border border-gray-300 bg-white shadow-sm rounded px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-400 resize-y disabled:bg-gray-100 disabled:cursor-not-allowed"
               />
+
+              <div className="flex justify-between gap-4 mt-1">
+                <div>
+                  {erroObservacoes && (
+                    <p className="text-red-500 text-xs">{erroObservacoes}</p>
+                  )}
+                </div>
+
+                <p className="text-xs text-gray-500">
+                  {(observacoes || "").length}/1000
+                </p>
+              </div>
             </div>
           </div>
         </section>
@@ -1974,11 +2008,7 @@ export default function OrcamentoForm({
                               <button
                                 type="button"
                                 title="Remover item"
-                                onClick={() =>
-                                  removerItem(
-                                    indice
-                                  )
-                                }
+                                onClick={() => setIndiceItemRemocao(indice)}
                                 disabled={
                                   salvando
                                 }
@@ -2029,9 +2059,7 @@ export default function OrcamentoForm({
             }
             className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium outline-none focus:bg-blue-700 focus:ring-2 focus:ring-blue-500"
           >
-            {salvando
-              ? "Salvando..."
-              : "Salvar"}
+            {salvando ? "Salvando..." : modoEdicao ? "Salvar" : "Cadastrar"}
           </button>
         </div>
       </form>

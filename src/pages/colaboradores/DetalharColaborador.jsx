@@ -6,9 +6,15 @@ import {
   reativarColaborador,
   reenviarCredenciaisColaborador,
 } from "../../api/colaboradores";
+import ModalConfirmacao from "../../components/comum/ModalConfirmacao";
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
+import {
+  formatarCep,
+  formatarDocumento,
+  formatarTelefone,
+} from "../../utils/formatacao";
 
 function formatarData(dataIso) {
   if (!dataIso) return "-";
@@ -46,11 +52,13 @@ export default function DetalharColaborador() {
   const [colaborador, setColaborador] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erroCarregamento, setErroCarregamento] = useState(null);
-  const [erroAcao, setErroAcao] = useState(null);
   const [sucessoAcao, setSucessoAcao] = useState(null);
 
   const [atualizandoStatus, setAtualizandoStatus] = useState(false);
   const [reenviandoCredenciais, setReenviandoCredenciais] = useState(false);
+
+  const [confirmandoStatus, setConfirmandoStatus] = useState(false);
+  const [confirmandoReenvio, setConfirmandoReenvio] = useState(false);
 
   useEffect(() => {
     let montado = true;
@@ -82,11 +90,12 @@ export default function DetalharColaborador() {
     };
   }, [id]);
 
+  // As duas ações são chamadas pelos modais de confirmação. O erro sobe
+  // para o modal, que mostra a mensagem e continua aberto.
   async function alternarStatus() {
     if (!colaborador?.id) return;
 
     try {
-      setErroAcao(null);
       setSucessoAcao(null);
       setAtualizandoStatus(true);
 
@@ -104,9 +113,6 @@ export default function DetalharColaborador() {
           ? "Colaborador ativado com sucesso."
           : "Colaborador desativado com sucesso."
       );
-    } catch (e) {
-      console.error("Erro ao alterar status do colaborador:", e);
-      setErroAcao("Não foi possível alterar o status do colaborador.");
     } finally {
       setAtualizandoStatus(false);
     }
@@ -116,7 +122,6 @@ export default function DetalharColaborador() {
     if (!colaborador?.id) return;
 
     try {
-      setErroAcao(null);
       setSucessoAcao(null);
       setReenviandoCredenciais(true);
 
@@ -128,16 +133,6 @@ export default function DetalharColaborador() {
       }));
 
       setSucessoAcao(resposta?.detail || "Credenciais redefinidas e reenviadas com sucesso.");
-    } catch (e) {
-      console.error("Erro ao reenviar credenciais:", e);
-
-      const detalhe = e.response?.data?.detail;
-
-      setErroAcao(
-        Array.isArray(detalhe)
-          ? detalhe[0]
-          : detalhe || "Não foi possível reenviar as credenciais."
-      );
     } finally {
       setReenviandoCredenciais(false);
     }
@@ -186,6 +181,29 @@ export default function DetalharColaborador() {
 
   return(
     <div className="max-w-4xl mx-auto bg-white border border-gray-300 shadow-xl rounded-lg mt-6 overflow-hidden">
+      <ModalConfirmacao
+        estaAberto={confirmandoReenvio}
+        titulo="Reenviar credenciais"
+        pergunta={`Deseja reenviar as credenciais de acesso para ${colaborador.nome}?`}
+        textoBotao="Reenviar"
+        textoBotaoEnviando="Reenviando..."
+        cor="verde"
+        mensagemErroPadrao="Não foi possível reenviar as credenciais."
+        onFechar={() => setConfirmandoReenvio(false)}
+        onConfirmar={reenviarCredenciais}
+      />
+
+      <ModalConfirmacao
+        estaAberto={confirmandoStatus}
+        titulo={colaborador.ativo ? "Desativar colaborador" : "Ativar colaborador"}
+        pergunta={`Deseja realmente ${colaborador.ativo ? "desativar" : "ativar"} o colaborador ${colaborador.nome}?`}
+        textoBotao={colaborador.ativo ? "Desativar" : "Ativar"}
+        textoBotaoEnviando={colaborador.ativo ? "Desativando..." : "Ativando..."}
+        cor={colaborador.ativo ? "vermelho" : "verde"}
+        mensagemErroPadrao="Não foi possível alterar o status do colaborador."
+        onFechar={() => setConfirmandoStatus(false)}
+        onConfirmar={alternarStatus}
+      />
 
       <div className="p-6 border-b border-gray-300 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gray-50">
         <div>
@@ -220,15 +238,7 @@ export default function DetalharColaborador() {
               {colaborador.acesso_sistema && colaborador.usuario && (
                 <button
                   type="button"
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        `Deseja reenviar as credenciais de acesso para ${colaborador.nome}?`
-                      )
-                    ) {
-                      reenviarCredenciais();
-                    }
-                  }}
+                  onClick={() => setConfirmandoReenvio(true)}
                   disabled={reenviandoCredenciais}
                   title="Reenviar credenciais"
                   className="p-2 text-amber-600 hover:text-amber-800 hover:bg-amber-100 rounded-full transition-colors focus:bg-amber-100 focus:outline-none flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
@@ -241,12 +251,7 @@ export default function DetalharColaborador() {
 
               <button
                 type="button"
-                onClick={() => {
-                  const acao = colaborador.ativo ? "desativar" : "ativar";
-                  if (window.confirm(`Deseja realmente ${acao} o colaborador ${colaborador.nome}?`)) {
-                      alternarStatus();
-                  }
-                }}
+                onClick={() => setConfirmandoStatus(true)}
                 disabled={atualizandoStatus}
                 title={colaborador.ativo ? "Desativar colaborador" : "Ativar colaborador"}
                 className={`p-2 rounded-full transition-colors flex items-center justify-center
@@ -283,23 +288,6 @@ export default function DetalharColaborador() {
       </div>
 
       <div className="p-6 space-y-8">
-        {erroAcao && (
-          <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-md shadow-sm text-sm font-bold text-red-800 flex justify-between">
-            <span>{erroAcao}</span>
-
-            <button
-              type="button"
-              onClick={() => setErroAcao(null)}
-              className="text-red-700 hover:text-red-900"
-              title="Fechar mensagem"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-              </svg>
-            </button>
-          </div>
-        )}
-
         {sucessoAcao && (
           <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded-md shadow-sm text-sm font-bold text-green-800 flex justify-between">
             <span>{sucessoAcao}</span>
@@ -323,17 +311,17 @@ export default function DetalharColaborador() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">CPF</span>
-              <span className="text-gray-900 font-medium">{colaborador.documento}</span>
+              <span className="text-gray-900 font-medium">{formatarDocumento(colaborador.documento)}</span>
             </div>
 
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Telefone</span>
-              <span className="text-gray-900 font-medium">{colaborador.telefone}</span>
+              <span className="text-gray-900 font-medium">{formatarTelefone(colaborador.telefone)}</span>
             </div>
 
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">E-mail</span>
-              <span className="text-gray-900 font-medium">{colaborador.email || "-"}</span>
+              <span className="text-gray-900 font-medium break-all">{colaborador.email || "-"}</span>
             </div>
 
             <div>
@@ -376,10 +364,10 @@ export default function DetalharColaborador() {
           {!colaborador.endereco ? (
             <p className="text-sm text-gray-500 italic">Nenhum endereço encontrado.</p>
           ) : (
-            <div className="w-96 border border-gray-400 rounded-lg p-4 bg-gray-50 relative shadow-sm shadow-blue-100">
+            <div className="w-full max-w-96 border border-gray-400 rounded-lg p-4 bg-gray-50 shadow-sm shadow-blue-100">
 
               <div className="text-sm space-y-1 mt-1 break-words">
-                <p className="font-medium text-gray-800 pr-24">
+                <p className="font-medium text-gray-800">
                   {colaborador.endereco.logradouro}, {colaborador.endereco.numero}
                 </p>
                 <p className="text-gray-500 text-xs">Complemento: {colaborador.endereco.complemento || "-"}</p>
@@ -387,7 +375,7 @@ export default function DetalharColaborador() {
                   {colaborador.endereco.bairro} - {colaborador.endereco.cidade}/{colaborador.endereco.estado}
                 </p>
                 <p className="text-gray-500 text-xs font-mono mt-2">
-                  CEP: {colaborador.endereco.cep}
+                  CEP: {formatarCep(colaborador.endereco.cep)}
                 </p>
               </div>
             </div>

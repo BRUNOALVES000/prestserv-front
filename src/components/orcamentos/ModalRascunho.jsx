@@ -28,23 +28,16 @@ const MOTIVOS_RASCUNHO = [
 ];
 
 
-export function ModalRascunho({
-  estaAberto,
+function ConteudoModalRascunho({
   onFechar,
   onConfirmar,
-  motivoInicial = "",
-  descricaoInicial = "",
-  salvando = false,
+  motivoInicial,
+  descricaoInicial,
+  salvando,
 }) {
-  const [
-    motivo,
-    setMotivo,
-  ] = useState("");
+  const [motivo, setMotivo] = useState(motivoInicial || "");
 
-  const [
-    descricao,
-    setDescricao,
-  ] = useState("");
+  const [descricao, setDescricao] = useState(descricaoInicial || "");
 
   const [
     erro,
@@ -53,44 +46,9 @@ export function ModalRascunho({
 
 
   /*
-   * Sempre que o modal for aberto,
-   * carregamos os valores atuais.
-   *
-   * Na criação normalmente estarão
-   * vazios.
-   *
-   * Na edição de um RASCUNHO podem
-   * existir motivo e descrição anteriores.
-   */
-  useEffect(() => {
-    if (!estaAberto) {
-      return;
-    }
-
-    setMotivo(
-      motivoInicial || ""
-    );
-
-    setDescricao(
-      descricaoInicial || ""
-    );
-
-    setErro(null);
-  }, [
-    estaAberto,
-    motivoInicial,
-    descricaoInicial,
-  ]);
-
-
-  /*
    * Permite fechar o modal com Escape.
    */
   useEffect(() => {
-    if (!estaAberto) {
-      return;
-    }
-
     function fecharComEscape(
       event
     ) {
@@ -113,16 +71,7 @@ export function ModalRascunho({
         fecharComEscape
       );
     };
-  }, [
-    estaAberto,
-    onFechar,
-    salvando,
-  ]);
-
-
-  if (!estaAberto) {
-    return null;
-  }
+  }, [onFechar, salvando]);
 
 
   function selecionarMotivo(
@@ -203,8 +152,8 @@ export function ModalRascunho({
         }
       }}
     >
-      <div className="w-full max-w-2xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-hidden">
-        <div className="p-5 overflow-y-auto">
+      <div className="w-full max-w-2xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-y-auto">
+        <div className="p-5">
           {/* Cabeçalho */}
           <div className="flex items-start justify-between gap-4 mb-4">
             <div className="flex items-start gap-2">
@@ -386,7 +335,7 @@ export function ModalRascunho({
               }
               className="px-4 py-2 border border-gray-300 bg-gray-200 text-gray-600 rounded hover:bg-gray-300 transition-colors text-sm font-medium outline-none focus:bg-gray-300 focus:ring-2 focus:ring-gray-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Voltar
+              Cancelar
             </button>
 
             <button
@@ -407,5 +356,34 @@ export function ModalRascunho({
         </div>
       </div>
     </div>
+  );
+}
+
+
+/*
+ * Montado só com o modal aberto: cada abertura começa sem erro e com a
+ * justificativa que está no formulário, vazia na criação, a gravada na
+ * edição de um rascunho ou a informada antes de um erro ao salvar.
+ */
+export function ModalRascunho({
+  estaAberto,
+  onFechar,
+  onConfirmar,
+  motivoInicial = "",
+  descricaoInicial = "",
+  salvando = false,
+}) {
+  if (!estaAberto) {
+    return null;
+  }
+
+  return (
+    <ConteudoModalRascunho
+      onFechar={onFechar}
+      onConfirmar={onConfirmar}
+      motivoInicial={motivoInicial}
+      descricaoInicial={descricaoInicial}
+      salvando={salvando}
+    />
   );
 }

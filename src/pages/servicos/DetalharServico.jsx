@@ -5,6 +5,7 @@ import {
   desativarServico,
   reativarServico,
 } from "../../api/servicos";
+import ModalConfirmacao from "../../components/comum/ModalConfirmacao";
 import {
   TIPO_PRECO_SERVICO,
   TIPO_PRECO_SERVICO_LABEL,
@@ -64,9 +65,9 @@ export default function DetalharServico() {
   const [servico, setServico] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erroCarregamento, setErroCarregamento] = useState(null);
-  const [erroAcao, setErroAcao] = useState(null);
   const [sucessoAcao, setSucessoAcao] = useState(null);
   const [atualizandoStatus, setAtualizandoStatus] = useState(false);
+  const [confirmandoStatus, setConfirmandoStatus] = useState(false);
 
   useEffect(() => {
     let montado = true;
@@ -98,11 +99,12 @@ export default function DetalharServico() {
     };
   }, [id]);
 
+  // Chamada pelo modal de confirmação. O erro sobe para o modal, que mostra
+  // a mensagem e continua aberto.
   async function alternarStatus() {
     if (!servico?.id) return;
 
     try {
-      setErroAcao(null);
       setSucessoAcao(null);
       setAtualizandoStatus(true);
 
@@ -120,9 +122,6 @@ export default function DetalharServico() {
           ? "Serviço ativado com sucesso."
           : "Serviço desativado com sucesso."
       );
-    } catch (e) {
-      console.error("Erro ao alterar status do serviço:", e);
-      setErroAcao("Não foi possível alterar o status do serviço.");
     } finally {
       setAtualizandoStatus(false);
     }
@@ -172,6 +171,17 @@ export default function DetalharServico() {
 
   return(
     <div className="max-w-4xl mx-auto bg-white border border-gray-300 shadow-xl rounded-lg mt-6 overflow-hidden">
+      <ModalConfirmacao
+        estaAberto={confirmandoStatus}
+        titulo={servico.ativo ? "Desativar serviço" : "Ativar serviço"}
+        pergunta={`Deseja realmente ${servico.ativo ? "desativar" : "ativar"} o serviço ${servico.nome}?`}
+        textoBotao={servico.ativo ? "Desativar" : "Ativar"}
+        textoBotaoEnviando={servico.ativo ? "Desativando..." : "Ativando..."}
+        cor={servico.ativo ? "vermelho" : "verde"}
+        mensagemErroPadrao="Não foi possível alterar o status do serviço."
+        onFechar={() => setConfirmandoStatus(false)}
+        onConfirmar={alternarStatus}
+      />
 
       <div className="p-6 border-b border-gray-300 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gray-50">
         <div className="flex-1 min-w-0">
@@ -205,12 +215,7 @@ export default function DetalharServico() {
 
               <button
                 type="button"
-                onClick={() => {
-                  const acao = servico.ativo ? "desativar" : "ativar";
-                  if (window.confirm(`Deseja realmente ${acao} o serviço ${servico.nome}?`)) {
-                      alternarStatus();
-                    }
-                }}
+                onClick={() => setConfirmandoStatus(true)}
                 disabled={atualizandoStatus}
                 title={servico.ativo ? "Desativar serviço" : "Ativar serviço"}
                 className={`p-2 rounded-full transition-colors flex items-center justify-center
@@ -247,23 +252,6 @@ export default function DetalharServico() {
       </div>
 
       <div className="p-6 space-y-8">
-        {erroAcao && (
-          <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-md shadow-sm text-sm font-bold text-red-800 flex justify-between">
-            <span>{erroAcao}</span>
-
-            <button
-              type="button"
-              onClick={() => setErroAcao(null)}
-              className="text-red-700 hover:text-red-900"
-              title="Fechar mensagem"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-              </svg>
-            </button>
-          </div>
-        )}
-
         {sucessoAcao && (
           <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded-md shadow-sm text-sm font-bold text-green-800 flex justify-between">
             <span>{sucessoAcao}</span>
@@ -286,7 +274,7 @@ export default function DetalharServico() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
             <div>
-              <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Tipo de Preço</span>
+              <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Tipo de preço</span>
               <span className="text-gray-900 font-medium">{formatarTipoPreco(servico.tipo_preco)}</span>
             </div>
 

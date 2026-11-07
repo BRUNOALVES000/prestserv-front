@@ -1,54 +1,21 @@
-import React, {
-  useEffect,
-  useState,
-} from "react";
+import React, { useState } from "react";
+import { formatarData } from "../../utils/formatacao";
 
 
-export default function ModalAvaliacaoTecnica({
-  estaAberto,
+function ConteudoModalAvaliacaoTecnica({
   item,
   avaliadorResponsavelNome,
   dataAvaliacao,
-  parecerInicial = "",
+  parecerInicial,
   onFechar,
   onConfirmar,
 }) {
-  const [
-    parecerTecnico,
-    setParecerTecnico,
-  ] = useState("");
+  const [parecerTecnico, setParecerTecnico] = useState(parecerInicial || "");
 
   const [
     erro,
     setErro,
   ] = useState(null);
-
-
-  useEffect(() => {
-    if (!estaAberto) {
-      return;
-    }
-
-    setParecerTecnico(
-      parecerInicial || ""
-    );
-
-    setErro(
-      null
-    );
-  }, [
-    estaAberto,
-    parecerInicial,
-    item,
-  ]);
-
-
-  if (
-    !estaAberto ||
-    !item
-  ) {
-    return null;
-  }
 
 
   function confirmar() {
@@ -86,7 +53,7 @@ export default function ModalAvaliacaoTecnica({
         }
       }}
     >
-      <div className="w-full max-w-2xl md:ml-64 bg-white rounded-lg shadow-xl overflow-hidden">
+      <div className="w-full max-w-2xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-y-auto">
         <div className="p-5">
           {/* Cabeçalho */}
           <div className="flex items-center justify-between mb-4">
@@ -198,12 +165,9 @@ export default function ModalAvaliacaoTecnica({
                 </label>
 
                 <input
-                  type="date"
+                  type="text"
                   readOnly
-                  value={
-                    dataAvaliacao ||
-                    ""
-                  }
+                  value={formatarData(dataAvaliacao)}
                   className="w-full border border-gray-200 bg-gray-100 text-gray-600 shadow-sm rounded px-3 py-2 text-sm outline-none cursor-not-allowed"
                 />
               </div>
@@ -283,5 +247,36 @@ export default function ModalAvaliacaoTecnica({
         </div>
       </div>
     </div>
+  );
+}
+
+
+/*
+ * Montado só com o modal aberto e com a chave do item: cada abertura
+ * começa sem erro e com o parecer já confirmado para o item, ou vazio.
+ */
+export default function ModalAvaliacaoTecnica({
+  estaAberto,
+  item,
+  avaliadorResponsavelNome,
+  dataAvaliacao,
+  parecerInicial = "",
+  onFechar,
+  onConfirmar,
+}) {
+  if (!estaAberto || !item) {
+    return null;
+  }
+
+  return (
+    <ConteudoModalAvaliacaoTecnica
+      key={item.id}
+      item={item}
+      avaliadorResponsavelNome={avaliadorResponsavelNome}
+      dataAvaliacao={dataAvaliacao}
+      parecerInicial={parecerInicial}
+      onFechar={onFechar}
+      onConfirmar={onConfirmar}
+    />
   );
 }

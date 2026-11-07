@@ -13,11 +13,15 @@ import {
 import ModalPrecificacao
   from "./ModalPrecificacao";
 
+import ModalConfirmacao from "../comum/ModalConfirmacao";
+
 import {
   TIPO_PRECO_SERVICO,
   TIPO_PRECO_SERVICO_LABEL,
   UNIDADE_MEDIDA_SERVICO_LABEL,
 } from "../../constants/servicos";
+
+import { formatarEnderecoExecucao } from "../../utils/formatacao";
 
 
 const UNIDADE_MEDIDA_PRECIFICACAO_LABEL = {
@@ -53,6 +57,8 @@ const mapaCampos = {
 
   cliente:
     "Cliente",
+
+  observacoes: "Observações da proposta",
 
   itens_avaliacao:
     "Itens por avaliação",
@@ -341,55 +347,6 @@ function formatarValor(
 }
 
 
-function formatarEnderecoExecucao(
-  orcamento
-) {
-  if (!orcamento) {
-    return "-";
-  }
-
-
-  return [
-    orcamento
-      .logradouro_execucao,
-
-    orcamento
-      .numero_execucao
-      ? `Nº ${orcamento.numero_execucao}`
-      : "",
-
-    orcamento
-      .complemento_execucao,
-
-    orcamento
-      .bairro_execucao
-      ? `Bairro: ${orcamento.bairro_execucao}`
-      : "",
-
-    orcamento
-      .cidade_execucao &&
-    orcamento
-      .estado_execucao
-      ? `${orcamento.cidade_execucao}/${orcamento.estado_execucao}`
-      : (
-          orcamento
-            .cidade_execucao ||
-          orcamento
-            .estado_execucao ||
-          ""
-        ),
-
-    orcamento
-      .cep_execucao
-      ? `CEP: ${orcamento.cep_execucao}`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(", ") ||
-    "-";
-}
-
-
 function itemAvaliacaoEstaPrecificado(
   item
 ) {
@@ -595,6 +552,11 @@ export default function PrecificacaoForm({
     setItemSelecionado,
   ] = useState(null);
 
+  /*
+   * Item fixo da confirmação de remoção (null com o modal fechado).
+   */
+  const [itemFixoRemocao, setItemFixoRemocao] = useState(null);
+
   const [
     erroServidor,
     setErroServidor,
@@ -604,6 +566,10 @@ export default function PrecificacaoForm({
     submetendo,
     setSubmetendo,
   ] = useState(false);
+
+  const [observacoes, setObservacoes] = useState(
+    defaultValues?.observacoes || "",
+  );
 
 
   useEffect(() => {
@@ -771,6 +737,10 @@ export default function PrecificacaoForm({
       erroServidor
     );
 
+  const erroObservacoes = Array.isArray(erroServidor?.observacoes)
+    ? erroServidor.observacoes.join(" ")
+    : null;
+
 
   function abrirNovoFixo() {
     setItemSelecionado(
@@ -923,25 +893,12 @@ export default function PrecificacaoForm({
   }
 
 
+  /*
+   * Chamada pelo modal de confirmação da remoção.
+   */
   function removerItemFixo(
     item
   ) {
-    const nome =
-      item.nome_servico ||
-      "este serviço";
-
-
-    const confirmou =
-      window.confirm(
-        `Deseja realmente remover ${nome} do orçamento?`
-      );
-
-
-    if (!confirmou) {
-      return;
-    }
-
-
     const chave =
       chaveItem(
         item
@@ -1027,6 +984,8 @@ export default function PrecificacaoForm({
             };
           }
         ),
+
+      observacoes: observacoes.trim(),
     };
   }
 
@@ -1161,6 +1120,18 @@ export default function PrecificacaoForm({
       />
 
 
+      <ModalConfirmacao
+        estaAberto={itemFixoRemocao !== null}
+        titulo="Remover item"
+        pergunta={`Deseja realmente remover ${itemFixoRemocao?.nome_servico || "este serviço"} do orçamento?`}
+        textoBotao="Remover"
+        textoBotaoEnviando="Removendo..."
+        cor="vermelho"
+        onFechar={() => setItemFixoRemocao(null)}
+        onConfirmar={() => removerItemFixo(itemFixoRemocao)}
+      />
+
+
       <form
         onSubmit={
           handleSubmit
@@ -1264,21 +1235,35 @@ export default function PrecificacaoForm({
 
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-1">
-                Observações
+              <label
+                htmlFor="observacoes"
+                className="block text-sm font-medium mb-1"
+              >
+                Observações da proposta
               </label>
 
               <textarea
-                readOnly
-                value={
-                  defaultValues
-                    ?.observacoes ||
-                  ""
-                }
-                placeholder="Nenhuma observação."
-                rows={3}
-                className="w-full border border-gray-200 bg-gray-50 text-gray-600 shadow-sm rounded px-3 py-2 text-sm outline-none resize-none cursor-not-allowed"
+                id="observacoes"
+                value={observacoes}
+                onChange={(event) => setObservacoes(event.target.value)}
+                rows={4}
+                maxLength={1000}
+                placeholder="Escreva observações gerais que serão apresentadas ao cliente."
+                disabled={submetendo}
+                className="w-full border border-gray-300 bg-white shadow-sm rounded px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-400 resize-y disabled:bg-gray-100 disabled:cursor-not-allowed"
               />
+
+              <div className="flex justify-between gap-4 mt-1">
+                <div>
+                  {erroObservacoes && (
+                    <p className="text-red-500 text-xs">{erroObservacoes}</p>
+                  )}
+                </div>
+
+                <p className="text-xs text-gray-500">
+                  {observacoes.length}/1000
+                </p>
+              </div>
             </div>
           </div>
         </section>
@@ -1494,11 +1479,7 @@ export default function PrecificacaoForm({
                               {!avaliacao && (
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    removerItemFixo(
-                                      item
-                                    )
-                                  }
+                                  onClick={() => setItemFixoRemocao(item)}
                                   disabled={
                                     submetendo
                                   }

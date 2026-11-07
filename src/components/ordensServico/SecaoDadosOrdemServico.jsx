@@ -8,6 +8,7 @@ import {
   formatarDataHora,
   formatarEnderecoExecucao,
   formatarQuantidade,
+  formatarTelefone,
 } from "../../utils/formatacao";
 
 /*
@@ -111,7 +112,7 @@ export default function SecaoDadosOrdemServico({
                 href={`tel:${ordemServico.cliente_telefone}`}
                 className="text-blue-600 hover:text-blue-800 transition-colors"
               >
-                {ordemServico.cliente_telefone}
+                {formatarTelefone(ordemServico.cliente_telefone)}
               </a>
             ) : (
               "-"

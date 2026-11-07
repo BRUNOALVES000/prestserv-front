@@ -147,9 +147,96 @@ export function formatarEnderecoExecucao(registro) {
       registro.complemento_execucao,
       registro.bairro_execucao ? `Bairro: ${registro.bairro_execucao}` : "",
       cidadeEstado,
-      registro.cep_execucao ? `CEP: ${registro.cep_execucao}` : "",
+      registro.cep_execucao ? `CEP: ${formatarCep(registro.cep_execucao)}` : "",
     ]
       .filter(Boolean)
       .join(", ") || "-"
   );
+}
+
+/*
+ * Só os dígitos de um documento, telefone ou CEP.
+ */
+function obterDigitos(valor) {
+  return String(valor).replace(/\D/g, "");
+}
+
+/*
+ * CPF (000.000.000-00) ou CNPJ (00.000.000/0000-00), pela quantidade de
+ * dígitos, como no PDF da proposta. Com outra quantidade, o valor aparece
+ * como veio.
+ */
+export function formatarDocumento(valor) {
+  if (!valor) {
+    return "-";
+  }
+
+  const digitos = obterDigitos(valor);
+
+  if (digitos.length === 11) {
+    return digitos.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+  }
+
+  if (digitos.length === 14) {
+    return digitos.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
+  }
+
+  return valor;
+}
+
+/*
+ * Telefone com o DDD entre parênteses: (62) 90000-0000 com 11 dígitos e
+ * (62) 3000-0000 com 10, como no PDF da proposta. Com outra quantidade, o
+ * valor aparece como veio.
+ */
+export function formatarTelefone(valor) {
+  if (!valor) {
+    return "-";
+  }
+
+  const digitos = obterDigitos(valor);
+
+  if (digitos.length === 11) {
+    return digitos.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+  }
+
+  if (digitos.length === 10) {
+    return digitos.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
+  }
+
+  return valor;
+}
+
+/*
+ * CEP com o hífen (76380-000), como no PDF da proposta. Com outra quantidade
+ * de dígitos, o valor aparece como veio.
+ */
+export function formatarCep(valor) {
+  if (!valor) {
+    return "-";
+  }
+
+  const digitos = obterDigitos(valor);
+
+  if (digitos.length === 8) {
+    return digitos.replace(/(\d{5})(\d{3})/, "$1-$2");
+  }
+
+  return valor;
+}
+
+/*
+ * Se o telefone contém o termo da busca, comparando só os dígitos, porque a
+ * API guarda o telefone sem a máscara. O termo só é comparado quando tem
+ * dígitos e, além deles, só os sinais da máscara, como "(62) 9".
+ */
+export function telefoneContemBusca(telefone, termoBusca) {
+  const termo = String(termoBusca || "");
+  const digitosBusca = obterDigitos(termo);
+
+  if (!digitosBusca || !/^[\d\s()-]+$/.test(termo)) {
+    return false;
+  }
+
+  return obterDigitos(telefone || "").includes(digitosBusca);
 }

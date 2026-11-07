@@ -6,6 +6,8 @@ import { cpf, cnpj } from "cpf-cnpj-validator";
 import validator from "validator";
 import { isValidPhoneNumber } from "libphonenumber-js";
 
+import ModalConfirmacao from "./comum/ModalConfirmacao";
+
 const somenteDigitos = (v) => (v ?? "").replace(/\D/g, "");
 
 function extrairErros(erro) {
@@ -113,6 +115,7 @@ export default function ClienteForm({
         enderecos: Array.isArray(defaultValues.enderecos)
           ? defaultValues.enderecos.map((endereco) => ({
               ...endereco,
+              complemento: endereco.complemento || "",
               idDoBanco: endereco.id, // ID REAL vindo do backend
               id: undefined, // evita conflito com o id interno do RHF
             }))
@@ -130,6 +133,9 @@ export default function ClienteForm({
     control,
     name: "enderecos",
   });
+
+  // Índice do endereço da confirmação de remoção (null com o modal fechado)
+  const [indiceEnderecoRemocao, setIndiceEnderecoRemocao] = useState(null);
 
   function adicionarEnderecoForm() {
     adicionarEndereco({
@@ -155,12 +161,13 @@ export default function ClienteForm({
         documento: somenteDigitos(dados.documento),
         telefone: somenteDigitos(dados.telefone),
 
-        ...(dados.email?.trim() ? { email: dados.email.trim() } : {}),
+        email: dados.email?.trim() || null,
 
         enderecos: Array.isArray(dados.enderecos)
           ? dados.enderecos.map((endereco) => ({
               ...endereco,
               cep: somenteDigitos(endereco.cep),
+              complemento: endereco.complemento?.trim() || null,
               estado: endereco.estado.toUpperCase(),
               id: endereco.idDoBanco ? endereco.idDoBanco : undefined, // reenviar ID REAL ao backend
               idDoBanco: undefined, // não faz parte do backend
@@ -197,10 +204,21 @@ export default function ClienteForm({
 
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+      <ModalConfirmacao
+        estaAberto={indiceEnderecoRemocao !== null}
+        titulo="Remover endereço"
+        pergunta="Deseja realmente remover este endereço?"
+        textoBotao="Remover"
+        textoBotaoEnviando="Removendo..."
+        cor="vermelho"
+        onFechar={() => setIndiceEnderecoRemocao(null)}
+        onConfirmar={() => removerEndereco(indiceEnderecoRemocao)}
+      />
+
       {/* Cabeçalho */}
       <div>
         <h1 className="text-2xl font-bold">
-          {modoEdicao ? "Editar Cliente" : "Novo Cliente"}
+          {modoEdicao ? "Editar cliente" : "Novo cliente"}
         </h1>
       </div>
 
@@ -389,11 +407,7 @@ export default function ClienteForm({
                         ? "Remover este endereço"
                         : "O cliente deve possuir pelo menos um endereço."
                     }
-                    onClick={() => {
-                      if (window.confirm(`Deseja realmente remover este endereço?`)) {
-                          removerEndereco(index);
-                        }
-                    }}
+                    onClick={() => setIndiceEnderecoRemocao(index)}
                     disabled={!remocaoPermitida}
                     className={`p-1.5 rounded-md flex items-center justify-center transition-colors focus:outline-none focus:ring-1
                       ${remocaoPermitida
@@ -483,15 +497,12 @@ export default function ClienteForm({
 
                   <div>
                     <label className="block text-xs font-medium mb-1">
-                      <span className="text-red-500">* </span>Complemento
+                      Complemento
                     </label>
                     <input
                       type="text"
                       maxLength={200}
-                      {...register(`enderecos.${index}.complemento`, {
-                        required: "Campo obrigatório.",
-                        //maxLength: { value: 200, message: "Máximo de 200 caracteres."},
-		              })}
+                      {...register(`enderecos.${index}.complemento`)}
                       className="w-full border border-gray-300 shadow-sm rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-gray-400"
                     />
 		            {msgComplemento && <p className="text-red-500 text-xs mt-1">{msgComplemento}</p>}
@@ -574,7 +585,7 @@ export default function ClienteForm({
             to={modoEdicao && defaultValues.id ? `/clientes/${defaultValues.id}` : "/clientes"}
             className="px-4 py-2 border border-gray-300 bg-gray-200 text-gray-500 rounded hover:bg-gray-300 transition-colors flex items-center justify-center text-sm font-medium outline-none focus:bg-gray-300 focus:ring-2 focus:ring-gray-200"
           >
-            Cancelar
+            Voltar
           </Link>
         )}
 

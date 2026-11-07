@@ -5,9 +5,15 @@ import {
   desativarCliente,
   reativarCliente,
 } from "../../api/clientes";
+import ModalConfirmacao from "../../components/comum/ModalConfirmacao";
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
+import {
+  formatarCep,
+  formatarDocumento,
+  formatarTelefone,
+} from "../../utils/formatacao";
 
 function formatarData(dataIso) {
   if (!dataIso) return "-";
@@ -25,9 +31,9 @@ export default function DetalharCliente() {
   const [cliente, setCliente] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erroCarregamento, setErroCarregamento] = useState(null);
-  const [erroAcao, setErroAcao] = useState(null);
   const [sucessoAcao, setSucessoAcao] = useState(null);
   const [atualizandoStatus, setAtualizandoStatus] = useState(false);
+  const [confirmandoStatus, setConfirmandoStatus] = useState(false);
 
   useEffect(() => {
     let montado = true;
@@ -59,11 +65,12 @@ export default function DetalharCliente() {
     };
   }, [id]);
 
+  // Chamada pelo modal de confirmação. O erro sobe para o modal, que mostra
+  // a mensagem e continua aberto.
   async function alternarStatus() {
     if (!cliente?.id) return;
 
     try {
-      setErroAcao(null);
       setSucessoAcao(null);
       setAtualizandoStatus(true);
 
@@ -81,9 +88,6 @@ export default function DetalharCliente() {
           ? "Cliente ativado com sucesso."
           : "Cliente desativado com sucesso."
       );
-    } catch (e) {
-      console.error("Erro ao alterar status do cliente:", e);
-      setErroAcao("Não foi possível alterar o status do cliente.");
     } finally {
       setAtualizandoStatus(false);
     }
@@ -132,6 +136,17 @@ export default function DetalharCliente() {
 
   return(
     <div className="max-w-4xl mx-auto bg-white border border-gray-300 shadow-xl rounded-lg mt-6 overflow-hidden">
+      <ModalConfirmacao
+        estaAberto={confirmandoStatus}
+        titulo={cliente.ativo ? "Desativar cliente" : "Ativar cliente"}
+        pergunta={`Deseja realmente ${cliente.ativo ? "desativar" : "ativar"} o cliente ${cliente.nome}?`}
+        textoBotao={cliente.ativo ? "Desativar" : "Ativar"}
+        textoBotaoEnviando={cliente.ativo ? "Desativando..." : "Ativando..."}
+        cor={cliente.ativo ? "vermelho" : "verde"}
+        mensagemErroPadrao="Não foi possível alterar o status do cliente."
+        onFechar={() => setConfirmandoStatus(false)}
+        onConfirmar={alternarStatus}
+      />
 
       <div className="p-6 border-b border-gray-300 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gray-50">
         <div>
@@ -165,12 +180,7 @@ export default function DetalharCliente() {
 
               <button
                 type="button"
-                onClick={() => {
-                  const acao = cliente.ativo ? "desativar" : "ativar";
-                  if (window.confirm(`Deseja realmente ${acao} o cliente ${cliente.nome}?`)) {
-                      alternarStatus();
-                    }
-                }}
+                onClick={() => setConfirmandoStatus(true)}
                 disabled={atualizandoStatus}
                 title={cliente.ativo ? "Desativar cliente" : "Ativar cliente"}
                 className={`p-2 rounded-full transition-colors flex items-center justify-center
@@ -207,23 +217,6 @@ export default function DetalharCliente() {
       </div>
 
       <div className="p-6 space-y-8">
-        {erroAcao && (
-          <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-md shadow-sm text-sm font-bold text-red-800 flex justify-between">
-            <span>{erroAcao}</span>
-
-            <button
-              type="button"
-              onClick={() => setErroAcao(null)}
-              className="text-red-700 hover:text-red-900"
-              title="Fechar mensagem"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-              </svg>
-            </button>
-          </div>
-        )}
-
         {sucessoAcao && (
           <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded-md shadow-sm text-sm font-bold text-green-800 flex justify-between">
             <span>{sucessoAcao}</span>
@@ -242,22 +235,22 @@ export default function DetalharCliente() {
         )}
 
         <section>
-          <h2 className="text-lg font-semibold border-b border-gray-400 pb-2 mb-4 text-gray-700">Dados Pessoais</h2>
+          <h2 className="text-lg font-semibold border-b border-gray-400 pb-2 mb-4 text-gray-700">Dados pessoais</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Documento</span>
-              <span className="text-gray-900 font-medium">{cliente.documento}</span>
+              <span className="text-gray-900 font-medium">{formatarDocumento(cliente.documento)}</span>
             </div>
 
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Telefone</span>
-              <span className="text-gray-900 font-medium">{cliente.telefone}</span>
+              <span className="text-gray-900 font-medium">{formatarTelefone(cliente.telefone)}</span>
             </div>
 
             <div>
               <span className="block text-xs font-medium text-gray-500 uppercase mb-1">E-mail</span>
-              <span className="text-gray-900 font-medium">{cliente.email || "-"}</span>
+              <span className="text-gray-900 font-medium break-all">{cliente.email || "-"}</span>
             </div>
 
             <div>
@@ -285,12 +278,12 @@ export default function DetalharCliente() {
                     <p className="font-medium text-gray-800 pr-24">
                       {end.logradouro}, {end.numero}
                     </p>
-                    <p className="text-gray-500 text-xs">Complemento: {end.complemento}</p>
+                    <p className="text-gray-500 text-xs">Complemento: {end.complemento || "-"}</p>
                     <p className="text-gray-600">
                       {end.bairro} - {end.cidade}/{end.estado}
                     </p>
                     <p className="text-gray-500 text-xs font-mono mt-2">
-                      CEP: {end.cep}
+                      CEP: {formatarCep(end.cep)}
                     </p>
                   </div>
                 </div>

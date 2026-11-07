@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 
 import { listarAvaliadoresElegiveis } from "../../api/orcamentos";
 import { listarServicos } from "../../api/servicos";
 
 import ItemOrcamentoModal from "./ItemOrcamentoModal";
+import ModalConfirmacao from "../comum/ModalConfirmacao";
+import { formatarEnderecoExecucao } from "../../utils/formatacao";
 
 
 const TIPO_PRECO_LABEL = {
@@ -97,6 +99,7 @@ const mapaCampos = {
   cliente: "Cliente",
   avaliador_responsavel: "Avaliador responsável",
   data_avaliacao: "Data da avaliação",
+  observacoes: "Observações da proposta",
   itens: "Itens do orçamento",
   servico: "Serviço",
   quantidade: "Quantidade",
@@ -115,44 +118,6 @@ function formatarData(data) {
   }
 
   return dataObj.toLocaleDateString("pt-BR");
-}
-
-
-function formatarEnderecoExecucao(orcamento) {
-  if (!orcamento) {
-    return "";
-  }
-
-  const endereco = [
-    orcamento.logradouro_execucao,
-
-    orcamento.numero_execucao
-      ? `Nº ${orcamento.numero_execucao}`
-      : "",
-
-    orcamento.complemento_execucao,
-
-    orcamento.bairro_execucao
-      ? `Bairro: ${orcamento.bairro_execucao}`
-      : "",
-
-    orcamento.cidade_execucao &&
-    orcamento.estado_execucao
-      ? `${orcamento.cidade_execucao}-${orcamento.estado_execucao}`
-      : (
-          orcamento.cidade_execucao ||
-          orcamento.estado_execucao ||
-          ""
-        ),
-
-    orcamento.cep_execucao
-      ? `CEP: ${orcamento.cep_execucao}`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(", ");
-
-  return endereco || "-";
 }
 
 
@@ -351,11 +316,17 @@ export default function DefinicaoTecnicaForm({
     setIndiceItemEmEdicao,
   ] = useState(null);
 
+  /*
+   * Índice do item da confirmação de remoção (null com o modal fechado).
+   */
+  const [indiceItemRemocao, setIndiceItemRemocao] = useState(null);
+
 
   const {
     register,
     handleSubmit,
     reset,
+    control,
     formState: {
       errors,
       isSubmitting,
@@ -365,8 +336,11 @@ export default function DefinicaoTecnicaForm({
     defaultValues: {
       avaliador_responsavel: "",
       data_avaliacao: "",
+      observacoes: "",
     },
   });
+
+  const observacoes = useWatch({ control, name: "observacoes" });
 
 
   useEffect(() => {
@@ -383,6 +357,8 @@ export default function DefinicaoTecnicaForm({
       data_avaliacao:
         defaultValues.data_avaliacao ||
         "",
+
+      observacoes: defaultValues.observacoes || "",
     });
 
     setItens(
@@ -514,22 +490,10 @@ export default function DefinicaoTecnicaForm({
   }
 
 
+  /*
+   * Chamada pelo modal de confirmação da remoção.
+   */
   function removerItem(index) {
-    const item = itens[index];
-
-    const nomeServico =
-      item?.nome_servico ||
-      "este serviço";
-
-    const confirmou =
-      window.confirm(
-        `Deseja realmente remover o item ${nomeServico} da definição do orçamento?`
-      );
-
-    if (!confirmou) {
-      return;
-    }
-
     setItens(
       (itensAnteriores) =>
         itensAnteriores.filter(
@@ -553,6 +517,8 @@ export default function DefinicaoTecnicaForm({
 
         data_avaliacao:
           dados.data_avaliacao,
+
+        observacoes: dados.observacoes.trim(),
 
         itens: itens.map(
           montarItemDefinicao
@@ -607,6 +573,10 @@ export default function DefinicaoTecnicaForm({
       erroServidor
     );
 
+  const erroObservacoes = Array.isArray(erroServidor?.observacoes)
+    ? erroServidor.observacoes.join(" ")
+    : null;
+
 
   const itemEmEdicao =
     indiceItemEmEdicao !== null
@@ -614,6 +584,9 @@ export default function DefinicaoTecnicaForm({
           indiceItemEmEdicao
         ]
       : null;
+
+  const itemRemocao =
+    indiceItemRemocao !== null ? itens[indiceItemRemocao] : null;
 
 
   return (
@@ -627,6 +600,18 @@ export default function DefinicaoTecnicaForm({
           servicosDisponiveis
         }
         itensAtuais={itens}
+      />
+
+
+      <ModalConfirmacao
+        estaAberto={indiceItemRemocao !== null}
+        titulo="Remover item"
+        pergunta={`Deseja realmente remover o item ${itemRemocao?.nome_servico || "este serviço"} da definição do orçamento?`}
+        textoBotao="Remover"
+        textoBotaoEnviando="Removendo..."
+        cor="vermelho"
+        onFechar={() => setIndiceItemRemocao(null)}
+        onConfirmar={() => removerItem(indiceItemRemocao)}
       />
 
 
@@ -761,21 +746,34 @@ export default function DefinicaoTecnicaForm({
 
             {/* Observações */}
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-1">
-                Observações
+              <label
+                htmlFor="observacoes"
+                className="block text-sm font-medium mb-1"
+              >
+                Observações da proposta
               </label>
 
               <textarea
-                readOnly
-                value={
-                  defaultValues
-                    ?.observacoes ||
-                  ""
-                }
-                placeholder="Nenhuma observação."
-                rows={3}
-                className="w-full border border-gray-200 bg-gray-50 text-gray-600 shadow-sm rounded px-3 py-2 text-sm outline-none resize-none cursor-not-allowed"
+                id="observacoes"
+                {...register("observacoes")}
+                rows={4}
+                maxLength={1000}
+                placeholder="Escreva observações gerais que serão apresentadas ao cliente."
+                disabled={isSubmitting}
+                className="w-full border border-gray-300 bg-white shadow-sm rounded px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-400 resize-y disabled:bg-gray-100 disabled:cursor-not-allowed"
               />
+
+              <div className="flex justify-between gap-4 mt-1">
+                <div>
+                  {erroObservacoes && (
+                    <p className="text-red-500 text-xs">{erroObservacoes}</p>
+                  )}
+                </div>
+
+                <p className="text-xs text-gray-500">
+                  {(observacoes || "").length}/1000
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -1095,11 +1093,7 @@ export default function DefinicaoTecnicaForm({
                             <button
                               type="button"
                               title="Remover item"
-                              onClick={() =>
-                                removerItem(
-                                  index
-                                )
-                              }
+                              onClick={() => setIndiceItemRemocao(index)}
                               className="p-2 rounded-md flex items-center justify-center transition-colors focus:outline-none focus:ring-1 text-gray-500 hover:bg-red-100 hover:text-red-600 focus:ring-red-400"
                             >
                               <svg

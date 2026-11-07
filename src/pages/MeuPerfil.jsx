@@ -4,7 +4,12 @@ import { buscarMeuPerfil } from "../api/colaboradores";
 import Campo from "../components/comum/Campo";
 import CaixaMensagem from "../components/comum/CaixaMensagem";
 import { CARGO_COLABORADOR_LABEL } from "../constants/colaboradores";
-import { formatarData } from "../utils/formatacao";
+import {
+  formatarCep,
+  formatarData,
+  formatarDocumento,
+  formatarTelefone,
+} from "../utils/formatacao";
 import { obterMensagemErro } from "../utils/mensagensErro";
 
 /*
@@ -78,11 +83,17 @@ export default function MeuPerfil() {
               </h2>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
-                <Campo rotulo="CPF">{colaborador.documento || "-"}</Campo>
+                <Campo rotulo="CPF">
+                  {formatarDocumento(colaborador.documento)}
+                </Campo>
 
-                <Campo rotulo="Telefone">{colaborador.telefone || "-"}</Campo>
+                <Campo rotulo="Telefone">
+                  {formatarTelefone(colaborador.telefone)}
+                </Campo>
 
-                <Campo rotulo="E-mail">{colaborador.email || "-"}</Campo>
+                <Campo rotulo="E-mail" classeValor="break-all">
+                  {colaborador.email || "-"}
+                </Campo>
               </div>
             </section>
 
@@ -125,7 +136,7 @@ export default function MeuPerfil() {
                     </p>
 
                     <p className="text-gray-500 text-xs font-mono mt-2">
-                      CEP: {endereco.cep}
+                      CEP: {formatarCep(endereco.cep)}
                     </p>
                   </div>
                 </div>
@@ -139,7 +150,9 @@ export default function MeuPerfil() {
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
-              <Campo rotulo="E-mail">{perfil.email || "-"}</Campo>
+              <Campo rotulo="E-mail" classeValor="break-all">
+                {perfil.email || "-"}
+              </Campo>
             </div>
 
             <p className="text-sm text-gray-500 italic">

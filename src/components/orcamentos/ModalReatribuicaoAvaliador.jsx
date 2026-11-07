@@ -332,7 +332,7 @@ export default function ModalReatribuicaoAvaliador({
         }
       }}
     >
-      <div className="w-full max-w-xl md:ml-64 bg-white rounded-lg shadow-xl overflow-hidden">
+      <div className="w-full max-w-xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-y-auto">
         <form
           onSubmit={
             confirmar

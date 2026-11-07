@@ -15,6 +15,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
 import { ehNaoEncontrado } from "../../utils/mensagensErro";
+import { formatarData, formatarEnderecoExecucao } from "../../utils/formatacao";
 import { MENSAGEM_ORCAMENTO_FORA_DO_ACESSO } from "../../constants/orcamentos";
 
 
@@ -183,44 +184,6 @@ function extrairErros(
         "Ocorreu um erro inesperado.",
     },
   ];
-}
-
-
-function formatarEnderecoExecucao(
-  orcamento
-) {
-  if (!orcamento) {
-    return "-";
-  }
-
-  return [
-    orcamento.logradouro_execucao,
-
-    orcamento.numero_execucao
-      ? `Nº ${orcamento.numero_execucao}`
-      : "",
-
-    orcamento.complemento_execucao,
-
-    orcamento.bairro_execucao
-      ? `Bairro: ${orcamento.bairro_execucao}`
-      : "",
-
-    orcamento.cidade_execucao &&
-    orcamento.estado_execucao
-      ? `${orcamento.cidade_execucao}/${orcamento.estado_execucao}`
-      : (
-          orcamento.cidade_execucao ||
-          orcamento.estado_execucao ||
-          ""
-        ),
-
-    orcamento.cep_execucao
-      ? `CEP: ${orcamento.cep_execucao}`
-      : "",
-  ]
-    .filter(Boolean)
-    .join(", ") || "-";
 }
 
 
@@ -675,13 +638,9 @@ export default function AvaliacaoTecnicaForm({
               </label>
 
               <input
-                type="date"
+                type="text"
                 readOnly
-                value={
-                  defaultValues
-                    ?.data_avaliacao ||
-                  ""
-                }
+                value={formatarData(defaultValues?.data_avaliacao)}
                 className="w-full border border-gray-200 bg-gray-50 text-gray-600 shadow-sm rounded px-3 py-2 text-sm outline-none cursor-not-allowed"
               />
             </div>
@@ -714,7 +673,7 @@ export default function AvaliacaoTecnicaForm({
             {/* Observações */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium mb-1">
-                Observações
+                Observações da proposta
               </label>
 
               <textarea

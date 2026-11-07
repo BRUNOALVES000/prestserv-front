@@ -117,6 +117,225 @@ function formatarStatusOrcamento(status) {
 }
 
 
+/*
+ * O selo do status e, no orçamento vencido, o de vencido, os mesmos no
+ * cartão e na tabela.
+ */
+function SelosOrcamento({ orcamento }) {
+  const classeStatus =
+    STATUS_ORCAMENTO_CLASSE[orcamento.status] ||
+    "bg-gray-100 text-gray-700 border border-gray-200";
+
+  return (
+    <>
+      <span
+        className={`inline-flex justify-center w-40 px-2 py-1 rounded-lg text-xs ${classeStatus}`}
+      >
+        {formatarStatusOrcamento(orcamento.status)}
+      </span>
+
+      {orcamento.esta_vencido && (
+        <span className="inline-flex justify-center w-40 px-2 py-1 rounded-lg text-xs bg-gray-100 text-gray-700 border border-gray-300">
+          Vencido
+        </span>
+      )}
+    </>
+  );
+}
+
+/*
+ * Ações de cada orçamento, as mesmas no cartão e na tabela, pelo status,
+ * pelas permissões e, na avaliação técnica, pelo avaliador responsável. O
+ * envio e a decisão só abrem os modais.
+ */
+function AcoesOrcamento({ orcamento, usuario, onEnviar, onDecidir }) {
+  const acoes = obterAcoesDisponiveisOrcamento(orcamento, usuario);
+
+  return (
+    <div className="flex items-center justify-end xl:justify-center gap-2">
+      <Link
+        to={`/orcamentos/${orcamento.id}`}
+        title="Ver detalhes"
+        className="p-2 text-blue-600 hover:bg-blue-100 rounded-full transition-colors flex items-center justify-center focus:outline-none focus:bg-blue-100"
+      >
+        <svg
+          fill="none"
+          viewBox="0 0 24 24"
+          strokeWidth={1.5}
+          stroke="currentColor"
+          className="size-6"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
+          />
+
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
+          />
+        </svg>
+      </Link>
+
+      {acoes.editarRascunho && (
+        <Link
+          to={`/orcamentos/${orcamento.id}/editar`}
+          state={{ voltarPara: "/orcamentos" }}
+          title="Editar orçamento"
+          className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-full transition-colors focus:bg-blue-100 focus:outline-none flex justify-center items-center"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            className="size-6"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"
+            />
+          </svg>
+        </Link>
+      )}
+
+      {acoes.definirTecnica && (
+        <Link
+          to={`/orcamentos/${orcamento.id}/definicao-tecnica`}
+          state={{ voltarPara: "/orcamentos" }}
+          title="Preencher definição técnica"
+          className="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-100 rounded-full transition-colors focus:bg-yellow-100 focus:outline-none flex justify-center items-center"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            className="size-6"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M9 12.75 11.25 15 15 9.75M9 3.75h6M10.5 3.75v-1.5h3v1.5M6.75 5.25h10.5A2.25 2.25 0 0 1 19.5 7.5v12A2.25 2.25 0 0 1 17.25 21H6.75A2.25 2.25 0 0 1 4.5 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25Z"
+            />
+          </svg>
+        </Link>
+      )}
+
+      {acoes.avaliar && (
+        <Link
+          to={`/orcamentos/${orcamento.id}/avaliacao-tecnica`}
+          state={{ voltarPara: "/orcamentos" }}
+          title="Realizar avaliação técnica"
+          className="p-2 text-amber-600 hover:text-amber-800 hover:bg-amber-100 rounded-full transition-colors focus:bg-amber-100 focus:outline-none flex justify-center items-center"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            className="size-6"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M9 12.75 11.25 15 15 9.75M9 3.75h6M10.5 3.75v-1.5h3v1.5M6.75 5.25h10.5A2.25 2.25 0 0 1 19.5 7.5v12A2.25 2.25 0 0 1 17.25 21H6.75A2.25 2.25 0 0 1 4.5 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25Z"
+            />
+          </svg>
+        </Link>
+      )}
+
+      {acoes.precificar && (
+        <Link
+          to={`/orcamentos/${orcamento.id}/precificacao`}
+          state={{ voltarPara: "/orcamentos" }}
+          title="Precificar orçamento"
+          className="p-2 text-amber-600 hover:text-amber-800 hover:bg-amber-100 rounded-full transition-colors focus:bg-amber-100 focus:outline-none flex justify-center items-center"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            className="size-6"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.22 12.768 12 12 12c-.725 0-1.45-.22-2.121-.659-1.172-.879-1.172-2.303 0-3.182 1.171-.879 3.07-.879 4.242 0"
+            />
+          </svg>
+        </Link>
+      )}
+
+      {acoes.enviar && (
+        <button
+          type="button"
+          onClick={() => onEnviar(orcamento)}
+          disabled={orcamento.esta_vencido}
+          title={
+            orcamento.esta_vencido
+              ? "Orçamento vencido. O envio não pode ser realizado."
+              : "Enviar orçamento"
+          }
+          className="p-2 text-orange-600 hover:text-orange-800 hover:bg-orange-100 rounded-full transition-colors focus:bg-orange-100 focus:outline-none flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            className="size-6"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M21.75 6.75v10.5A2.25 2.25 0 0 1 19.5 19.5h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0-8.69 5.793a1.875 1.875 0 0 1-2.12 0L2.25 6.75"
+            />
+          </svg>
+        </button>
+      )}
+
+      {acoes.decidir && (
+        <button
+          type="button"
+          onClick={() => onDecidir(orcamento)}
+          disabled={orcamento.esta_vencido}
+          title={
+            orcamento.esta_vencido
+              ? "Orçamento vencido. A decisão não pode ser registrada."
+              : "Registrar decisão"
+          }
+          className="p-2 text-purple-600 hover:text-purple-800 hover:bg-purple-100 rounded-full transition-colors focus:bg-purple-100 focus:outline-none flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            className="size-6"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0 0 12 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52 2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 0 1-2.031.352 5.988 5.988 0 0 1-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971Zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0 2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 0 1-2.031.352 5.989 5.989 0 0 1-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971Z"
+            />
+          </svg>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function ListaOrcamentos() {
   const { usuario } = useAuth();
   const [orcamentos, setOrcamentos] = useState([]);
@@ -124,10 +343,10 @@ export function ListaOrcamentos() {
   const [filtroStatus, setFiltroStatus] = useState("TODOS");
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
-  const [orcamentoEnvio, setOrcamentoEnvio] = useState(null);
-  const [carregandoEnvioId, setCarregandoEnvioId] = useState(null);
+  // Envio aberto: o orçamento da lista e a carga do e-mail do cliente (null
+  // com o modal fechado)
+  const [envio, setEnvio] = useState(null);
   const [orcamentoDecisao, setOrcamentoDecisao] = useState(null);
-  const [erroAcao, setErroAcao] = useState(null);
   const [mensagemSucesso, setMensagemSucesso] = useMensagemNavegacao();
 
   async function carregarOrcamentos() {
@@ -162,96 +381,46 @@ export function ListaOrcamentos() {
   }, []);
 
 
-  async function abrirEnvio(
-    orcamento
-  ) {
-    if (
-      orcamento.esta_vencido
-    ) {
-      return;
-    }
+  /*
+   * O modal do envio abre na hora, com os dados da lista. O e-mail do
+   * cliente só vem no detalhe, por isso é buscado com o modal aberto; até
+   * ele chegar, só o envio manual fica disponível. A resposta só vale se o
+   * modal continuar aberto para o mesmo orçamento.
+   */
+  function abrirEnvio(orcamento) {
+    setEnvio({ orcamento, carregandoEmail: true, erroCarregamentoEmail: null });
 
-
-    try {
-      setErroAcao(
-        null
-      );
-
-      setCarregandoEnvioId(
-        orcamento.id
-      );
-
-
-      /*
-      * A listagem não contém o snapshot
-      * de e-mail do cliente.
-      *
-      * Carregamos o detalhe antes de
-      * apresentar o modal.
-      */
-      const detalhes =
-        await buscarOrcamento(
-          orcamento.id
+    buscarOrcamento(orcamento.id)
+      .then((detalhes) => {
+        setEnvio((atual) =>
+          atual?.orcamento.id === orcamento.id
+            ? {
+                orcamento: {
+                  ...atual.orcamento,
+                  cliente_email: detalhes.cliente_email,
+                },
+                carregandoEmail: false,
+                erroCarregamentoEmail: null,
+              }
+            : atual,
         );
+      })
+      .catch((error) => {
+        console.error("Erro ao carregar o e-mail do cliente:", error);
 
-
-      /*
-      * O backend continua sendo autoridade,
-      * mas evitamos abrir o modal se o estado
-      * mudou desde a última listagem.
-      */
-      if (
-        detalhes.status !==
-        "A_ENVIAR"
-      ) {
-        setErroAcao(
-          "O orçamento não está mais disponível para envio."
+        setEnvio((atual) =>
+          atual?.orcamento.id === orcamento.id
+            ? {
+                ...atual,
+                carregandoEmail: false,
+                erroCarregamentoEmail: obterMensagemErroOrcamento(
+                  error,
+                  "Não foi possível carregar o e-mail do cliente.",
+                ),
+              }
+            : atual,
         );
-
-        setOrcamentos(
-          (
-            orcamentosAtuais
-          ) =>
-            orcamentosAtuais.map(
-              (item) =>
-                item.id ===
-                detalhes.id
-                  ? {
-                      ...item,
-                      status:
-                        detalhes.status,
-                      esta_vencido:
-                        detalhes.esta_vencido,
-                    }
-                  : item
-            )
-        );
-
-        return;
-      }
-
-
-      setOrcamentoEnvio(
-        detalhes
-      );
-    } catch (error) {
-      console.error(
-        "Erro ao carregar orçamento para envio:",
-        error
-      );
-
-
-      setErroAcao(
-        obterMensagemErroOrcamento(
-          error,
-          "Não foi possível carregar os dados do orçamento para envio."
-        )
-      );
-    } finally {
-      setCarregandoEnvioId(
-        null
-      );
-    }
+      });
   }
 
 
@@ -260,7 +429,7 @@ export function ListaOrcamentos() {
   ) {
     const resultado =
       await processarEnvioOrcamento(
-        orcamentoEnvio.id,
+        envio.orcamento.id,
         dados.forma_envio
       );
 
@@ -276,7 +445,7 @@ export function ListaOrcamentos() {
         orcamentosAtuais.map(
           (item) =>
             item.id ===
-            orcamentoEnvio.id
+            envio.orcamento.id
               ? {
                   ...item,
 
@@ -402,22 +571,12 @@ export function ListaOrcamentos() {
   return (
     <>
       <ModalEnvioOrcamento
-        estaAberto={
-          Boolean(
-            orcamentoEnvio
-          )
-        }
-        onFechar={() =>
-          setOrcamentoEnvio(
-            null
-          )
-        }
-        onConfirmar={
-          confirmarEnvioLista
-        }
-        orcamento={
-          orcamentoEnvio
-        }
+        estaAberto={Boolean(envio)}
+        onFechar={() => setEnvio(null)}
+        onConfirmar={confirmarEnvioLista}
+        orcamento={envio?.orcamento}
+        carregandoEmail={envio?.carregandoEmail}
+        erroCarregamentoEmail={envio?.erroCarregamentoEmail}
       />
 
       <ModalDecisaoOrcamento
@@ -445,104 +604,78 @@ export function ListaOrcamentos() {
           Orçamentos
         </h1>
 
-        <div className="flex items-center w-full gap-2">
-          <div className="flex gap-4">
-            <div className="relative w-full md:max-w-md">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="ml-2 absolute left-1 top-1/2 -translate-y-1/2 size-5 text-blue-400 pointer-events-none"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
-                />
-              </svg>
-
-              <input
-                type="text"
-                value={busca}
-                onChange={(e) => {
-                  setBusca(e.target.value);
-                }}
-                placeholder="Buscar por N°, Cliente ou Data"
-                className="w-72 border border-blue-600 rounded-full pl-8 pr-4 py-2 text-sm transition-all focus:outline-none focus:ring-1 focus:border-blue-500 focus:ring-blue-500"
+        {/*
+         * Abaixo de 640 px, a busca e o "+" ficam na primeira linha, como nos
+         * cadastros, e o filtro de status vai para a segunda, com a largura
+         * toda, como na lista das ordens de serviço. A partir de 640 px, tudo
+         * fica numa linha. O filtro vem antes do "+" no código, para o Tab
+         * seguir a ordem da linha única.
+         */}
+        <div className="flex flex-wrap sm:flex-nowrap items-center w-full gap-2">
+          <div className="relative flex-1 sm:flex-initial sm:w-72">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+              stroke="currentColor"
+              className="ml-2 absolute left-1 top-1/2 -translate-y-1/2 size-5 text-blue-400 pointer-events-none"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"
               />
-            </div>
+            </svg>
 
-
-            <div className="relative w-full md:max-w-md">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                className="ml-2 absolute left-1 top-1/2 -translate-y-1/2 size-5 text-blue-400 pointer-events-none"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z"
-                />
-              </svg>
-
-              <select
-                value={filtroStatus}
-                onChange={(e) => {
-                  setFiltroStatus(
-                    e.target.value
-                  );
-                }}
-                className="w-48 border border-blue-600 rounded-full pl-8 pr-4 py-2 text-sm text-gray-500 transition-all focus:outline-none focus:ring-1 focus:border-blue-500 focus:ring-blue-500"
-              >
-                <option value="TODOS">
-                  Todos
-                </option>
-
-                <option value="RASCUNHO">
-                  Rascunho
-                </option>
-
-                <option value="DEFINICAO_TECNICA">
-                  Definição técnica
-                </option>
-
-                <option value="AVALIACAO_TECNICA">
-                  Avaliação técnica
-                </option>
-
-                <option value="PRECIFICACAO">
-                  Precificação
-                </option>
-
-                <option value="A_ENVIAR">
-                  A enviar
-                </option>
-
-                <option value="AGUARDANDO_APROVACAO">
-                  Aguardando aprovação
-                </option>
-
-                <option value="APROVADO">
-                  Aprovado
-                </option>
-
-                <option value="REPROVADO">
-                  Reprovado
-                </option>
-
-                <option value="VENCIDO">
-                  Vencidos
-                </option>
-              </select>
-            </div>
+            <input
+              type="text"
+              value={busca}
+              onChange={(e) => {
+                setBusca(e.target.value);
+              }}
+              placeholder="Buscar por Nº, cliente ou data"
+              aria-label="Buscar por número, cliente ou data"
+              className="w-full border border-blue-600 rounded-full pl-8 pr-4 py-2 text-sm transition-all focus:outline-none focus:ring-1 focus:border-blue-500 focus:ring-blue-500"
+            />
           </div>
 
+          <div className="relative w-full sm:w-56 order-last sm:order-none">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+              stroke="currentColor"
+              className="ml-2 absolute left-1 top-1/2 -translate-y-1/2 size-5 text-blue-400 pointer-events-none"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z"
+              />
+            </svg>
+
+            <select
+              value={filtroStatus}
+              onChange={(e) => {
+                setFiltroStatus(e.target.value);
+              }}
+              aria-label="Filtrar por status"
+              className="w-full border border-blue-600 rounded-full pl-8 pr-4 py-2 text-sm text-gray-500 transition-all focus:outline-none focus:ring-1 focus:border-blue-500 focus:ring-blue-500"
+            >
+              <option value="TODOS">Todos</option>
+              <option value="RASCUNHO">Rascunho</option>
+              <option value="DEFINICAO_TECNICA">Definição técnica</option>
+              <option value="AVALIACAO_TECNICA">Avaliação técnica</option>
+              <option value="PRECIFICACAO">Precificação</option>
+              <option value="A_ENVIAR">A enviar</option>
+              <option value="AGUARDANDO_APROVACAO">Aguardando aprovação</option>
+              <option value="APROVADO">Aprovado</option>
+              <option value="REPROVADO">Reprovado</option>
+              <option value="VENCIDO">Vencidos</option>
+            </select>
+          </div>
 
           {podeCriar && (
             <Link
@@ -602,8 +735,6 @@ export function ListaOrcamentos() {
         )}
 
 
-        {erroAcao && <CaixaMensagem>{erroAcao}</CaixaMensagem>}
-
         {mensagemSucesso && (
           <CaixaMensagem
             tipo="sucesso"
@@ -623,12 +754,12 @@ export function ListaOrcamentos() {
             Nenhum orçamento encontrado.
           </div>
         ) : (
-          <div className="overflow-x-auto w-full border border-gray-300 bg-white rounded-lg shadow-xl">
-            <table className="w-full text-sm text-left border-collapse table-fixed min-w-[760px]">
+          <div className="hidden xl:block overflow-x-auto w-full border border-gray-300 bg-white rounded-lg shadow-xl">
+            <table className="w-full text-sm text-left border-collapse table-fixed">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
                   <th className="px-4 py-3 font-semibold whitespace-nowrap w-16">
-                    N°
+                    Nº
                   </th>
 
                   <th className="px-4 py-3 font-semibold whitespace-nowrap">
@@ -653,7 +784,7 @@ export function ListaOrcamentos() {
                     Status
                   </th>
 
-                  <th className="px-4 py-3 font-semibold whitespace-nowrap text-center w-28">
+                  <th className="px-4 py-3 font-semibold whitespace-nowrap text-center w-32">
                     Ações
                   </th>
                 </tr>
@@ -662,21 +793,6 @@ export function ListaOrcamentos() {
               <tbody>
                 {orcamentosFiltrados.map(
                   (orcamento) => {
-                    const statusLabel = (
-                      formatarStatusOrcamento(
-                        orcamento.status
-                      )
-                    );
-
-                    const statusClasse = (
-                      STATUS_ORCAMENTO_CLASSE[
-                        orcamento.status
-                      ] ||
-                      "bg-gray-100 text-gray-700 border border-gray-200"
-                    );
-
-                    const acoes = obterAcoesDisponiveisOrcamento(orcamento, usuario);
-
                     return (
                       <tr
                         key={orcamento.id}
@@ -744,236 +860,18 @@ export function ListaOrcamentos() {
 
                         <td className="px-4 py-3 text-center">
                           <div className="flex flex-col items-center gap-1">
-                            <span
-                              className={
-                                "inline-flex justify-center w-40 px-2 py-1 rounded-lg text-xs " +
-                                statusClasse
-                              }
-                            >
-                              {statusLabel}
-                            </span>
-
-                            {orcamento.esta_vencido && (
-                              <span className="inline-flex justify-center w-40 px-2 py-1 rounded-lg text-xs bg-gray-100 text-gray-700 border border-gray-300">
-                                Vencido
-                              </span>
-                            )}
+                            <SelosOrcamento orcamento={orcamento} />
                           </div>
                         </td>
 
 
                         <td className="px-4 py-3">
-                          <div className="flex items-center justify-center gap-2">
-                            <Link
-                              to={`/orcamentos/${orcamento.id}`}
-                              title="Ver detalhes"
-                              className="p-2 text-blue-600 hover:bg-blue-100 rounded-full transition-colors flex items-center justify-center focus:outline-none focus:bg-blue-100"
-                            >
-                              <svg
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                strokeWidth={1.5}
-                                stroke="currentColor"
-                                className="size-6"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
-                                />
-
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-                                />
-                              </svg>
-                            </Link>
-
-
-                            {acoes.editarRascunho && (
-                              <Link
-                                to={`/orcamentos/${orcamento.id}/editar`}
-                                state={{
-                                  voltarPara: "/orcamentos",
-                                }}
-                                title="Editar orçamento"
-                                className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-100 rounded-full transition-colors focus:bg-blue-100 focus:outline-none flex justify-center items-center"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  strokeWidth={1.5}
-                                  stroke="currentColor"
-                                  className="size-6"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"
-                                  />
-                                </svg>
-                              </Link>
-                            )}
-
-                            {acoes.definirTecnica && (
-                              <Link
-                                to={`/orcamentos/${orcamento.id}/definicao-tecnica`}
-                                state={{
-                                  voltarPara: "/orcamentos",
-                                }}
-                                title="Preencher definição técnica"
-                                className="p-2 text-yellow-600 hover:text-yellow-800 hover:bg-yellow-100 rounded-full transition-colors focus:bg-yellow-100 focus:outline-none flex justify-center items-center"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  strokeWidth={1.5}
-                                  stroke="currentColor"
-                                  className="size-6"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M9 12.75 11.25 15 15 9.75M9 3.75h6M10.5 3.75v-1.5h3v1.5M6.75 5.25h10.5A2.25 2.25 0 0 1 19.5 7.5v12A2.25 2.25 0 0 1 17.25 21H6.75A2.25 2.25 0 0 1 4.5 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25Z"
-                                  />
-                                </svg>
-                              </Link>
-                            )}
-
-                            {acoes.avaliar && (
-                              <Link
-                                to={`/orcamentos/${orcamento.id}/avaliacao-tecnica`}
-                                state={{
-                                  voltarPara: `/orcamentos`,
-                                }}
-                                title="Realizar avaliação técnica"
-                                className="p-2 text-amber-600 hover:text-amber-800 hover:bg-amber-100 rounded-full transition-colors focus:bg-amber-100 focus:outline-none flex justify-center items-center"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  strokeWidth={1.5}
-                                  stroke="currentColor"
-                                  className="size-6"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M9 12.75 11.25 15 15 9.75M9 3.75h6M10.5 3.75v-1.5h3v1.5M6.75 5.25h10.5A2.25 2.25 0 0 1 19.5 7.5v12A2.25 2.25 0 0 1 17.25 21H6.75A2.25 2.25 0 0 1 4.5 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25Z"
-                                  />
-                                </svg>
-                              </Link>
-                            )}
-
-                            {acoes.precificar && (
-                              <Link
-                                to={`/orcamentos/${orcamento.id}/precificacao`}
-                                state={{
-                                  voltarPara: `/orcamentos`,
-                                }}
-                                title="Precificar orçamento"
-                                className="p-2 text-amber-600 hover:text-amber-800 hover:bg-amber-100 rounded-full transition-colors focus:bg-amber-100 focus:outline-none flex justify-center items-center"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  strokeWidth={1.5}
-                                  stroke="currentColor"
-                                  className="size-6"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.22 12.768 12 12 12c-.725 0-1.45-.22-2.121-.659-1.172-.879-1.172-2.303 0-3.182 1.171-.879 3.07-.879 4.242 0"
-                                  />
-                                </svg>
-                              </Link>
-                            )}
-
-                            {acoes.enviar && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  abrirEnvio(
-                                    orcamento
-                                  )
-                                }
-                                disabled={
-                                  orcamento.esta_vencido ||
-                                  carregandoEnvioId ===
-                                    orcamento.id
-                                }
-                                title={
-                                  orcamento.esta_vencido
-                                    ? "Orçamento vencido. O envio não pode ser realizado."
-                                    : "Enviar orçamento"
-                                }
-                                className="p-2 text-orange-600 hover:text-orange-800 hover:bg-orange-100 rounded-full transition-colors focus:bg-orange-100 focus:outline-none flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
-                              >
-                                {carregandoEnvioId ===
-                                orcamento.id ? (
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    strokeWidth={1.5}
-                                    stroke="currentColor"
-                                    className="size-6 animate-spin"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      d="M16.023 9.348h4.992V4.356m-2.61 14.038A9 9 0 1 1 21 12"
-                                    />
-                                  </svg>
-                                ) : (
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    strokeWidth={1.5}
-                                    stroke="currentColor"
-                                    className="size-6"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      d="M21.75 6.75v10.5A2.25 2.25 0 0 1 19.5 19.5h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0-8.69 5.793a1.875 1.875 0 0 1-2.12 0L2.25 6.75"
-                                    />
-                                  </svg>
-                                )}
-                              </button>
-                            )}
-
-                            {acoes.decidir && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setOrcamentoDecisao(
-                                    orcamento
-                                  )
-                                }
-                                disabled={
-                                  orcamento.esta_vencido
-                                }
-                                title={
-                                  orcamento.esta_vencido
-                                    ? "Orçamento vencido. A decisão não pode ser registrada."
-                                    : "Registrar decisão"
-                                }
-                                className="p-2 text-purple-600 hover:text-purple-800 hover:bg-purple-100 rounded-full transition-colors focus:bg-purple-100 focus:outline-none flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
-                              >
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0 0 12 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52 2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 0 1-2.031.352 5.988 5.988 0 0 1-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971Zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0 2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 0 1-2.031.352 5.989 5.989 0 0 1-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971Z" />
-                                </svg>
-                              </button>
-                            )}
-                          </div>
+                          <AcoesOrcamento
+                            orcamento={orcamento}
+                            usuario={usuario}
+                            onEnviar={abrirEnvio}
+                            onDecidir={setOrcamentoDecisao}
+                          />
                         </td>
                       </tr>
                     );
@@ -984,6 +882,52 @@ export function ListaOrcamentos() {
           </div>
         )}
 
+
+        {/*
+         * Abaixo de 1280 px, os orçamentos aparecem em cartões no lugar da
+         * tabela, como na lista das ordens de serviço.
+         */}
+        {!carregando && orcamentosFiltrados.length > 0 && (
+          <ul className="space-y-3 xl:hidden">
+            {orcamentosFiltrados.map((orcamento) => (
+              <li
+                key={orcamento.id}
+                className="border border-gray-300 bg-white rounded-lg shadow-sm p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-gray-800">
+                    Nº {orcamento.id}
+                  </span>
+
+                  <div className="flex flex-wrap gap-2">
+                    <SelosOrcamento orcamento={orcamento} />
+                  </div>
+                </div>
+
+                <p className="mt-2 text-sm text-gray-900 font-medium break-words">
+                  {orcamento.cliente_nome || "-"}
+                </p>
+
+                <div className="mt-1 text-sm text-gray-500">
+                  <p>Data: {formatarData(orcamento.criado_em)}</p>
+                  <p>Tipo: {formatarTipoOrcamento(orcamento.tipo_orcamento)}</p>
+                  {podeVerValores && (
+                    <p>Valor (R$): {formatarValor(orcamento.valor_total)}</p>
+                  )}
+                </div>
+
+                <div className="mt-3">
+                  <AcoesOrcamento
+                    orcamento={orcamento}
+                    usuario={usuario}
+                    onEnviar={abrirEnvio}
+                    onDecidir={setOrcamentoDecisao}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {!carregando && (
           <p className="text-xs text-gray-500">
