@@ -6,6 +6,7 @@ import { listarAvaliadoresElegiveis } from "../../api/orcamentos";
 import { listarServicos } from "../../api/servicos";
 
 import ItemOrcamentoModal from "./ItemOrcamentoModal";
+import ModalConfirmacao from "../comum/ModalConfirmacao";
 import { formatarEnderecoExecucao } from "../../utils/formatacao";
 
 
@@ -315,6 +316,11 @@ export default function DefinicaoTecnicaForm({
     setIndiceItemEmEdicao,
   ] = useState(null);
 
+  /*
+   * Índice do item da confirmação de remoção (null com o modal fechado).
+   */
+  const [indiceItemRemocao, setIndiceItemRemocao] = useState(null);
+
 
   const {
     register,
@@ -484,22 +490,10 @@ export default function DefinicaoTecnicaForm({
   }
 
 
+  /*
+   * Chamada pelo modal de confirmação da remoção.
+   */
   function removerItem(index) {
-    const item = itens[index];
-
-    const nomeServico =
-      item?.nome_servico ||
-      "este serviço";
-
-    const confirmou =
-      window.confirm(
-        `Deseja realmente remover o item ${nomeServico} da definição do orçamento?`
-      );
-
-    if (!confirmou) {
-      return;
-    }
-
     setItens(
       (itensAnteriores) =>
         itensAnteriores.filter(
@@ -591,6 +585,9 @@ export default function DefinicaoTecnicaForm({
         ]
       : null;
 
+  const itemRemocao =
+    indiceItemRemocao !== null ? itens[indiceItemRemocao] : null;
+
 
   return (
     <>
@@ -603,6 +600,18 @@ export default function DefinicaoTecnicaForm({
           servicosDisponiveis
         }
         itensAtuais={itens}
+      />
+
+
+      <ModalConfirmacao
+        estaAberto={indiceItemRemocao !== null}
+        titulo="Remover item"
+        pergunta={`Deseja realmente remover o item ${itemRemocao?.nome_servico || "este serviço"} da definição do orçamento?`}
+        textoBotao="Remover"
+        textoBotaoEnviando="Removendo..."
+        cor="vermelho"
+        onFechar={() => setIndiceItemRemocao(null)}
+        onConfirmar={() => removerItem(indiceItemRemocao)}
       />
 
 
@@ -1084,11 +1093,7 @@ export default function DefinicaoTecnicaForm({
                             <button
                               type="button"
                               title="Remover item"
-                              onClick={() =>
-                                removerItem(
-                                  index
-                                )
-                              }
+                              onClick={() => setIndiceItemRemocao(index)}
                               className="p-2 rounded-md flex items-center justify-center transition-colors focus:outline-none focus:ring-1 text-gray-500 hover:bg-red-100 hover:text-red-600 focus:ring-red-400"
                             >
                               <svg

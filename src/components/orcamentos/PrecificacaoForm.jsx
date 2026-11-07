@@ -13,6 +13,8 @@ import {
 import ModalPrecificacao
   from "./ModalPrecificacao";
 
+import ModalConfirmacao from "../comum/ModalConfirmacao";
+
 import {
   TIPO_PRECO_SERVICO,
   TIPO_PRECO_SERVICO_LABEL,
@@ -550,6 +552,11 @@ export default function PrecificacaoForm({
     setItemSelecionado,
   ] = useState(null);
 
+  /*
+   * Item fixo da confirmação de remoção (null com o modal fechado).
+   */
+  const [itemFixoRemocao, setItemFixoRemocao] = useState(null);
+
   const [
     erroServidor,
     setErroServidor,
@@ -886,25 +893,12 @@ export default function PrecificacaoForm({
   }
 
 
+  /*
+   * Chamada pelo modal de confirmação da remoção.
+   */
   function removerItemFixo(
     item
   ) {
-    const nome =
-      item.nome_servico ||
-      "este serviço";
-
-
-    const confirmou =
-      window.confirm(
-        `Deseja realmente remover ${nome} do orçamento?`
-      );
-
-
-    if (!confirmou) {
-      return;
-    }
-
-
     const chave =
       chaveItem(
         item
@@ -1123,6 +1117,18 @@ export default function PrecificacaoForm({
         itensAtuais={
           itensAtuais
         }
+      />
+
+
+      <ModalConfirmacao
+        estaAberto={itemFixoRemocao !== null}
+        titulo="Remover item"
+        pergunta={`Deseja realmente remover ${itemFixoRemocao?.nome_servico || "este serviço"} do orçamento?`}
+        textoBotao="Remover"
+        textoBotaoEnviando="Removendo..."
+        cor="vermelho"
+        onFechar={() => setItemFixoRemocao(null)}
+        onConfirmar={() => removerItemFixo(itemFixoRemocao)}
       />
 
 
@@ -1473,11 +1479,7 @@ export default function PrecificacaoForm({
                               {!avaliacao && (
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    removerItemFixo(
-                                      item
-                                    )
-                                  }
+                                  onClick={() => setItemFixoRemocao(item)}
                                   disabled={
                                     submetendo
                                   }

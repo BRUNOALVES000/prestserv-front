@@ -12,17 +12,26 @@ function ConteudoModalCadastroCliente({ onFechar, onCadastrado }) {
   const [enviando, setEnviando] = useState(false);
   const caixaRef = useRef(null);
 
+  /*
+   * Com uma confirmação aberta dentro do formulário, como a da remoção de
+   * um endereço, o Esc fecha só ela. Esta escuta fica na fase de captura
+   * para rodar antes da escuta da confirmação: se a confirmação fechasse
+   * primeiro, o cadastro não a encontraria mais e fecharia junto.
+   */
   useEffect(() => {
     function fecharComEscape(event) {
-      if (event.key === "Escape" && !enviando) {
+      const confirmacaoAberta =
+        caixaRef.current?.querySelector('[role="dialog"]');
+
+      if (event.key === "Escape" && !enviando && !confirmacaoAberta) {
         onFechar();
       }
     }
 
-    document.addEventListener("keydown", fecharComEscape);
+    document.addEventListener("keydown", fecharComEscape, true);
 
     return () => {
-      document.removeEventListener("keydown", fecharComEscape);
+      document.removeEventListener("keydown", fecharComEscape, true);
     };
   }, [enviando, onFechar]);
 

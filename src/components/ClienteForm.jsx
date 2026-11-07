@@ -6,6 +6,8 @@ import { cpf, cnpj } from "cpf-cnpj-validator";
 import validator from "validator";
 import { isValidPhoneNumber } from "libphonenumber-js";
 
+import ModalConfirmacao from "./comum/ModalConfirmacao";
+
 const somenteDigitos = (v) => (v ?? "").replace(/\D/g, "");
 
 function extrairErros(erro) {
@@ -132,6 +134,9 @@ export default function ClienteForm({
     name: "enderecos",
   });
 
+  // Índice do endereço da confirmação de remoção (null com o modal fechado)
+  const [indiceEnderecoRemocao, setIndiceEnderecoRemocao] = useState(null);
+
   function adicionarEnderecoForm() {
     adicionarEndereco({
       idDoBanco: "",
@@ -199,6 +204,17 @@ export default function ClienteForm({
 
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
+      <ModalConfirmacao
+        estaAberto={indiceEnderecoRemocao !== null}
+        titulo="Remover endereço"
+        pergunta="Deseja realmente remover este endereço?"
+        textoBotao="Remover"
+        textoBotaoEnviando="Removendo..."
+        cor="vermelho"
+        onFechar={() => setIndiceEnderecoRemocao(null)}
+        onConfirmar={() => removerEndereco(indiceEnderecoRemocao)}
+      />
+
       {/* Cabeçalho */}
       <div>
         <h1 className="text-2xl font-bold">
@@ -391,11 +407,7 @@ export default function ClienteForm({
                         ? "Remover este endereço"
                         : "O cliente deve possuir pelo menos um endereço."
                     }
-                    onClick={() => {
-                      if (window.confirm(`Deseja realmente remover este endereço?`)) {
-                          removerEndereco(index);
-                        }
-                    }}
+                    onClick={() => setIndiceEnderecoRemocao(index)}
                     disabled={!remocaoPermitida}
                     className={`p-1.5 rounded-md flex items-center justify-center transition-colors focus:outline-none focus:ring-1
                       ${remocaoPermitida

@@ -34,6 +34,8 @@ import {
 
 import ModalCadastroCliente from "./ModalCadastroCliente";
 
+import ModalConfirmacao from "../comum/ModalConfirmacao";
+
 import {
   TIPO_PRECO_SERVICO,
   TIPO_PRECO_SERVICO_LABEL,
@@ -560,6 +562,13 @@ export default function OrcamentoForm({
   const [modalClienteAberto, setModalClienteAberto] = useState(false);
 
 
+  /*
+   * Controle da confirmação de remoção de item: o índice do item, ou null
+   * com o modal fechado.
+   */
+  const [indiceItemRemocao, setIndiceItemRemocao] = useState(null);
+
+
   const clienteId =
     watch(
       "cliente"
@@ -877,6 +886,9 @@ export default function OrcamentoForm({
         ]
       : null;
 
+  const itemRemocao =
+    indiceItemRemocao !== null ? itens[indiceItemRemocao] : null;
+
 
   const mensagensErro =
     extrairErros(
@@ -1108,25 +1120,12 @@ export default function OrcamentoForm({
   }
 
 
+  /*
+   * Chamada pelo modal de confirmação da remoção.
+   */
   function removerItem(
     indice
   ) {
-    const item =
-      itens[indice];
-
-    const nome =
-      item?.nome_servico ||
-      "este item";
-
-    const confirmou =
-      window.confirm(
-        `Remover "${nome}" do orçamento?`
-      );
-
-    if (!confirmou) {
-      return;
-    }
-
     setItens(
       (itensAtuais) =>
         itensAtuais.filter(
@@ -1508,6 +1507,18 @@ export default function OrcamentoForm({
         estaAberto={modalClienteAberto}
         onFechar={fecharCadastroCliente}
         onCadastrado={selecionarClienteCadastrado}
+      />
+
+
+      <ModalConfirmacao
+        estaAberto={indiceItemRemocao !== null}
+        titulo="Remover item"
+        pergunta={`Remover "${itemRemocao?.nome_servico || "este item"}" do orçamento?`}
+        textoBotao="Remover"
+        textoBotaoEnviando="Removendo..."
+        cor="vermelho"
+        onFechar={() => setIndiceItemRemocao(null)}
+        onConfirmar={() => removerItem(indiceItemRemocao)}
       />
 
 
@@ -1997,11 +2008,7 @@ export default function OrcamentoForm({
                               <button
                                 type="button"
                                 title="Remover item"
-                                onClick={() =>
-                                  removerItem(
-                                    indice
-                                  )
-                                }
+                                onClick={() => setIndiceItemRemocao(indice)}
                                 disabled={
                                   salvando
                                 }
