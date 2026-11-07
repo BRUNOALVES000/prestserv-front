@@ -1496,8 +1496,29 @@ export default function DetalharOrcamento() {
                 }
                 className="p-2 text-purple-600 hover:text-purple-800 hover:bg-purple-100 rounded-full transition-colors focus:bg-purple-100 focus:outline-none flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M22 10.5h-6m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM4 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 10.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                  stroke="currentColor"
+                  className="size-6"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 21v-2a4 4 0 0 1 4 -4h3.5"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M18.42 15.61a2.1 2.1 0 0 1 2.97 2.97l-3.39 3.42h-3v-3l3.42 -3.39"
+                  />
                 </svg>
               </button>
             )}
@@ -1549,13 +1570,32 @@ export default function DetalharOrcamento() {
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5A3.375 3.375 0 0 0 10.125 2.25H8.25m5.25 0H6.375A1.875 1.875 0 0 0 4.5 4.125v15.75a1.875 1.875 0 0 0 1.875 1.875h11.25a1.875 1.875 0 0 0 1.875-1.875V11.625a9.75 9.75 0 0 0-6-9.375Z"
+                    d="M14 3v4a1 1 0 0 0 1 1h4"
                   />
-
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    d="M9 15.75h6M9 18h3.75"
+                    d="M5 12v-7a2 2 0 0 1 2 -2h7l5 5v4"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M5 18h1.5a1.5 1.5 0 0 0 0 -3h-1.5v6"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M17 18h2"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M20 15h-3v6"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M11 15v6h1a2 2 0 0 0 2 -2v-2a2 2 0 0 0 -2 -2h-1"
                   />
                 </svg>
               </button>
