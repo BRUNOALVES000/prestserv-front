@@ -1,6 +1,7 @@
 import React from "react";
 
 import CartaoIndicador from "../comum/CartaoIndicador";
+import GraficoDecisoesPorMes from "./GraficoDecisoesPorMes";
 import ListaAtencao from "./ListaAtencao";
 import SecaoOrdensServicoInicio from "./SecaoOrdensServicoInicio";
 import {
@@ -89,6 +90,16 @@ function SecaoOrcamentos({ orcamentos, mes }) {
       <p className="mt-2 text-xs text-gray-500">
         Contam pela data da decisão. O relatório de orçamentos conta pela data da proposta, e os números podem ser diferentes.
       </p>
+
+      {Array.isArray(orcamentos.decisoes_por_mes) && (
+        <>
+          <h3 className="mt-6 mb-2 text-sm font-semibold text-gray-700">
+            Aprovados e reprovados nos últimos 6 meses
+          </h3>
+
+          <GraficoDecisoesPorMes meses={orcamentos.decisoes_por_mes} />
+        </>
+      )}
     </section>
   );
 }

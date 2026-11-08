@@ -275,3 +275,14 @@ export function formatarMesAno(valor) {
 
   return ano && nome ? `${nome} de ${ano}` : "-";
 }
+
+/*
+ * Mês abreviado, com o ano em dois dígitos, como "jun/26", para o eixo dos
+ * gráficos.
+ */
+export function formatarMesCurto(valor) {
+  const [ano, mes] = String(valor || "").split("-");
+  const nome = NOMES_MESES[Number(mes) - 1];
+
+  return ano && nome ? `${nome.slice(0, 3)}/${ano.slice(-2)}` : "-";
+}
