@@ -1,4 +1,5 @@
 import { obterMensagemErro } from "./mensagensErro";
+import { buscarPdfRelatorio } from "../api/relatorios";
 import {
   ABAS_RELATORIO,
   ROTULOS_CAMPOS_RELATORIO,
@@ -93,4 +94,62 @@ export function obterMensagemErroRelatorio(
     ...ROTULOS_CAMPOS_RELATORIO,
     ...rotulosExtras,
   });
+}
+
+/*
+ * Abre o PDF do relatório numa aba nova. A aba é aberta ainda no clique,
+ * antes da espera; depois disso, o navegador pode bloqueá-la.
+ */
+export async function visualizarPdfRelatorio(caminho, parametros) {
+  const novaAba = window.open("about:blank", "_blank");
+
+  if (!novaAba) {
+    throw new Error("Não foi possível abrir uma nova aba para visualizar o PDF.");
+  }
+
+  // A aba nova não guarda acesso a esta janela.
+  novaAba.opener = null;
+
+  try {
+    const pdf = await buscarPdfRelatorio(caminho, parametros);
+    const url = URL.createObjectURL(pdf);
+
+    novaAba.location.href = url;
+
+    // Tempo para o visualizador carregar o arquivo.
+    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (error) {
+    novaAba.close();
+
+    throw error;
+  }
+}
+
+/*
+ * Baixa o PDF do relatório com o nome montado na tela, porque o navegador
+ * não lê o nome que a API manda.
+ */
+export async function baixarPdfRelatorio(caminho, parametros, nomeArquivo) {
+  const pdf = await buscarPdfRelatorio(caminho, parametros, true);
+  const url = URL.createObjectURL(pdf);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = nomeArquivo;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/*
+ * O nome do arquivo do PDF, com o modo e o período da resposta.
+ */
+export function montarNomeArquivoRelatorio(aba, dados) {
+  const abaAtual = ABAS_RELATORIO.find((item) => item.valor === aba);
+  const modo = String(dados.modo || "").toLowerCase();
+
+  return `relatorio_${abaAtual?.arquivo}_${modo}_${dados.periodo?.data_inicio}_${dados.periodo?.data_fim}.pdf`;
 }

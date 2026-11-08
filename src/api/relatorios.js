@@ -20,3 +20,12 @@ export async function buscarRelatorioServicos(parametros) {
   });
   return response.data;
 }
+
+export async function buscarPdfRelatorio(caminho, parametros, baixar = false) {
+  const response = await api.get(`/relatorios/${caminho}/pdf/`, {
+    params: baixar ? { ...parametros, download: "1" } : parametros,
+    responseType: "blob",
+  });
+
+  return response.data;
+}

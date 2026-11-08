@@ -7,6 +7,7 @@ import {
   buscarRelatorioServicos,
 } from "../../api/relatorios";
 import CaixaMensagem from "../../components/comum/CaixaMensagem";
+import BotoesPdfRelatorio from "../../components/relatorios/BotoesPdfRelatorio";
 import FiltrosRelatorio from "../../components/relatorios/FiltrosRelatorio";
 import RelatorioOrcamentosAnalitico from "../../components/relatorios/RelatorioOrcamentosAnalitico";
 import RelatorioOrcamentosSintetico from "../../components/relatorios/RelatorioOrcamentosSintetico";
@@ -236,10 +237,18 @@ export default function Relatorios() {
           />
 
           {dadosNaTela && (
-            <p className="text-sm text-gray-600">
-              Período: {formatarData(dadosNaTela.periodo?.data_inicio)} a{" "}
-              {formatarData(dadosNaTela.periodo?.data_fim)}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-sm text-gray-600">
+                Período: {formatarData(dadosNaTela.periodo?.data_inicio)} a{" "}
+                {formatarData(dadosNaTela.periodo?.data_fim)}
+              </p>
+
+              <BotoesPdfRelatorio
+                aba={aba}
+                consulta={resultado.consulta}
+                dados={dadosNaTela}
+              />
+            </div>
           )}
         </div>
 
