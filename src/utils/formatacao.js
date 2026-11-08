@@ -240,3 +240,38 @@ export function telefoneContemBusca(telefone, termoBusca) {
 
   return obterDigitos(telefone || "").includes(digitosBusca);
 }
+
+const NOMES_MESES = [
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
+];
+
+/*
+ * Percentual com duas casas, como "66,67%", a partir do texto da API.
+ */
+export function formatarPercentual(valor) {
+  const texto = formatarValor(valor);
+
+  return texto === "-" ? "-" : `${texto}%`;
+}
+
+/*
+ * Mês por extenso, como "novembro de 2026", a partir de AAAA-MM ou de uma
+ * data AAAA-MM-DD.
+ */
+export function formatarMesAno(valor) {
+  const [ano, mes] = String(valor || "").split("-");
+  const nome = NOMES_MESES[Number(mes) - 1];
+
+  return ano && nome ? `${nome} de ${ano}` : "-";
+}
