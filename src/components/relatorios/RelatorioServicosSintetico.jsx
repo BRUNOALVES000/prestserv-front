@@ -1,6 +1,14 @@
 import React from "react";
 
+import GraficoBarras from "../comum/GraficoBarras";
+import { CORES_GRAFICO } from "../../constants/graficos";
 import { formatarValor } from "../../utils/formatacao";
+
+const SERIES_GRAFICO = [
+  { chave: "quantidade_itens", nome: "Itens", cor: CORES_GRAFICO.azul },
+];
+
+const SERVICOS_NO_GRAFICO = 10;
 
 /*
  * O ranking dos serviços, na ordem da API, e os totais: cartões até 1280 px
@@ -17,8 +25,27 @@ export default function RelatorioServicosSintetico({ dados }) {
   const totais = dados.totais;
   const mostrarValor = Boolean(totais) && "valor_total" in totais;
 
+  /*
+   * O gráfico mostra os primeiros do ranking; a tabela mostra todos.
+   */
+  const primeiros = servicos.slice(0, SERVICOS_NO_GRAFICO);
+
   return (
     <div className="space-y-3">
+      <div className="mb-6">
+        <h3 className="mb-2 text-sm font-semibold text-gray-700">
+          Os 10 serviços mais orçados
+        </h3>
+
+        <GraficoBarras
+          dados={primeiros}
+          chaveCategoria="servico_nome"
+          series={SERIES_GRAFICO}
+          horizontal
+          altura={48 + 36 * primeiros.length}
+        />
+      </div>
+
       <ul className="space-y-3 xl:hidden">
         {servicos.map((item, indice) => (
           <li

@@ -1,7 +1,9 @@
 import React from "react";
 
 import CartaoIndicador from "../comum/CartaoIndicador";
+import GraficoBarras from "../comum/GraficoBarras";
 import TabelaContagem from "./TabelaContagem";
+import { CORES_GRAFICO } from "../../constants/graficos";
 import {
   MOTIVO_REPROVACAO_LABEL,
   SELO_VENCIDO_CLASSE,
@@ -9,6 +11,10 @@ import {
 } from "../../constants/orcamentos";
 import { SITUACAO_RELATORIO_ORCAMENTO_LABEL } from "../../constants/relatorios";
 import { formatarPercentual, formatarValor } from "../../utils/formatacao";
+
+const SERIES_GRAFICO = [
+  { chave: "quantidade", nome: "Propostas", cor: CORES_GRAFICO.azul },
+];
 
 /*
  * O selo da situação: o do status ou, no vencido, o de vencido.
@@ -56,6 +62,20 @@ export default function RelatorioOrcamentosSintetico({ dados }) {
         <CartaoIndicador
           rotulo="Taxa de aprovação"
           valor={formatarPercentual(dados.taxa_aprovacao)}
+        />
+      </div>
+
+      <div>
+        <h3 className="mb-2 text-sm font-semibold text-gray-700">
+          Propostas por situação
+        </h3>
+
+        <GraficoBarras
+          dados={porSituacao}
+          chaveCategoria="rotulo"
+          series={SERIES_GRAFICO}
+          horizontal
+          altura={240}
         />
       </div>
 
