@@ -16,6 +16,16 @@ export const ABAS_RELATORIO = [
     rotuloStatus: "Situação",
     arquivo: "orcamentos",
   },
+  {
+    valor: "ordens-servico",
+    rotulo: "OS por técnico",
+    titulo: "Ordens de serviço por técnico",
+    descricao:
+      "Ordens de serviço criadas no período, pelo técnico responsável atual. O status e o atraso são os de hoje.",
+    campos: ["tecnico", "status"],
+    rotuloStatus: "Status",
+    arquivo: "ordens_servico",
+  },
 ];
 
 export const MODO_RELATORIO_LABEL = {
@@ -41,3 +51,5 @@ export const ROTULOS_CAMPOS_RELATORIO = {
   tecnico: "Técnico",
   servico: "Serviço",
 };
+
+export const SEM_TECNICO_LABEL = "Sem técnico definido";

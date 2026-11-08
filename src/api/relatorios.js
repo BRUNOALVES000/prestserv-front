@@ -6,3 +6,10 @@ export async function buscarRelatorioOrcamentos(parametros) {
   });
   return response.data;
 }
+
+export async function buscarRelatorioOrdensServico(parametros) {
+  const response = await api.get("/relatorios/ordens-servico/", {
+    params: parametros,
+  });
+  return response.data;
+}

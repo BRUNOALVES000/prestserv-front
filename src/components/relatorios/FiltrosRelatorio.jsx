@@ -1,7 +1,12 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import CaixaMensagem from "../comum/CaixaMensagem";
+import { listarColaboradores } from "../../api/colaboradores";
+import { CARGO_COLABORADOR_LABEL } from "../../constants/colaboradores";
+import { STATUS_ORDEM_SERVICO_LABEL } from "../../constants/ordensServico";
 import { SITUACAO_RELATORIO_ORCAMENTO_LABEL } from "../../constants/relatorios";
+import { obterMensagemErro } from "../../utils/mensagensErro";
 
 const CLASSE_CAMPO =
   "w-full border border-gray-300 rounded px-3 py-2 text-sm bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed";
@@ -62,22 +67,70 @@ function CampoData({ nome, rotulo, register, erro }) {
   );
 }
 
-const OPCOES_SITUACAO = Object.entries(SITUACAO_RELATORIO_ORCAMENTO_LABEL).map(
-  ([valor, rotulo]) => ({ valor, rotulo }),
-);
+function montarOpcoes(rotulos) {
+  return Object.entries(rotulos).map(([valor, rotulo]) => ({ valor, rotulo }));
+}
+
+const OPCOES_SITUACAO = montarOpcoes(SITUACAO_RELATORIO_ORCAMENTO_LABEL);
+
+const OPCOES_STATUS_ORDEM_SERVICO = montarOpcoes(STATUS_ORDEM_SERVICO_LABEL);
+
+function rotuloInativo(registro, rotulo) {
+  return registro.ativo === false ? `${rotulo} (inativo)` : rotulo;
+}
 
 /*
- * Os filtros da aba, num formulário que nasce com os valores do endereço.
- * As regras das datas são da API, e as mensagens vêm do 400.
+ * Os técnicos do filtro: os colaboradores que podem ser técnicos
+ * responsáveis, inclusive os inativos, em ordem de nome.
  */
-export default function FiltrosRelatorio({
+function montarOpcoesTecnicos(colaboradores) {
+  return colaboradores
+    .filter((colaborador) => ["TECNICO", "GESTOR"].includes(colaborador.cargo))
+    .sort((a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"))
+    .map((colaborador) => {
+      const cargo =
+        CARGO_COLABORADOR_LABEL[colaborador.cargo] || colaborador.cargo;
+
+      return {
+        valor: String(colaborador.id),
+        rotulo: rotuloInativo(colaborador, `${colaborador.nome} (${cargo})`),
+      };
+    });
+}
+
+/*
+ * As abas com uma lista própria no filtro: a busca, a montagem das opções
+ * e o título do erro.
+ */
+const LISTA_POR_ABA = {
+  "ordens-servico": {
+    buscar: listarColaboradores,
+    montar: montarOpcoesTecnicos,
+    tituloErro: "Não foi possível carregar os técnicos.",
+  },
+};
+
+/*
+ * O formulário dos filtros, que nasce com os valores do endereço. As regras
+ * das datas são da API, e as mensagens vêm do 400.
+ */
+function FormularioFiltros({
   aba,
   valoresIniciais,
   errosCampos,
   desabilitado,
   onAplicar,
   onLimpar,
+  lista,
 }) {
+  const opcoesLista = lista?.opcoes || [];
+
+  const erroLista = lista?.erro && (
+    <CaixaMensagem titulo={lista.tituloErro} className="mt-2">
+      {obterMensagemErro(lista.erro, "")}
+    </CaixaMensagem>
+  );
+
   const { register, handleSubmit, reset } = useForm({
     defaultValues: valoresIniciais,
   });
@@ -120,6 +173,32 @@ export default function FiltrosRelatorio({
             erro={errosCampos.status}
           />
         )}
+
+        {aba === "ordens-servico" && (
+          <>
+            <div>
+              <CampoSelecao
+                nome="tecnico"
+                rotulo="Técnico"
+                textoTodos="Todos"
+                opcoes={opcoesLista}
+                register={register}
+                erro={errosCampos.tecnico}
+              />
+
+              {erroLista}
+            </div>
+
+            <CampoSelecao
+              nome="status"
+              rotulo="Status"
+              textoTodos="Todos"
+              opcoes={OPCOES_STATUS_ORDEM_SERVICO}
+              register={register}
+              erro={errosCampos.status}
+            />
+          </>
+        )}
       </div>
 
       <p className="mt-2 text-xs text-gray-500">Sem as datas, vale o mês atual.</p>
@@ -144,4 +223,51 @@ export default function FiltrosRelatorio({
       </div>
     </form>
   );
+}
+
+/*
+ * Os filtros da aba. Na aba com lista própria, o formulário só é montado
+ * depois da resposta, para a lista já nascer com a opção do endereço. Na
+ * falha, o campo fica só com a opção de todos.
+ */
+export default function FiltrosRelatorio(props) {
+  const fonte = LISTA_POR_ABA[props.aba];
+  const [lista, setLista] = useState(null);
+
+  useEffect(() => {
+    if (!fonte) {
+      return undefined;
+    }
+
+    let ativo = true;
+
+    fonte
+      .buscar()
+      .then((registros) => {
+        if (ativo) {
+          setLista({
+            opcoes: fonte.montar(Array.isArray(registros) ? registros : []),
+            erro: null,
+            tituloErro: fonte.tituloErro,
+          });
+        }
+      })
+      .catch((error) => {
+        console.error("Erro ao carregar as opções do filtro:", error);
+
+        if (ativo) {
+          setLista({ opcoes: [], erro: error, tituloErro: fonte.tituloErro });
+        }
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [fonte]);
+
+  if (fonte && !lista) {
+    return <p className="text-sm text-gray-500">Carregando os filtros...</p>;
+  }
+
+  return <FormularioFiltros {...props} lista={lista} />;
 }

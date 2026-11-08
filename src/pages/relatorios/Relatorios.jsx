@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import { buscarRelatorioOrcamentos } from "../../api/relatorios";
+import {
+  buscarRelatorioOrcamentos,
+  buscarRelatorioOrdensServico,
+} from "../../api/relatorios";
 import CaixaMensagem from "../../components/comum/CaixaMensagem";
 import FiltrosRelatorio from "../../components/relatorios/FiltrosRelatorio";
 import RelatorioOrcamentosAnalitico from "../../components/relatorios/RelatorioOrcamentosAnalitico";
 import RelatorioOrcamentosSintetico from "../../components/relatorios/RelatorioOrcamentosSintetico";
+import RelatorioOrdensServicoAnalitico from "../../components/relatorios/RelatorioOrdensServicoAnalitico";
+import RelatorioOrdensServicoSintetico from "../../components/relatorios/RelatorioOrdensServicoSintetico";
 import SeletorModoRelatorio from "../../components/relatorios/SeletorModoRelatorio";
 import { ABAS_RELATORIO } from "../../constants/relatorios";
 import { formatarData } from "../../utils/formatacao";
@@ -21,6 +26,7 @@ import {
  */
 const BUSCA_POR_ABA = {
   orcamentos: buscarRelatorioOrcamentos,
+  "ordens-servico": buscarRelatorioOrdensServico,
 };
 
 function classeAba(ativa) {
@@ -42,6 +48,14 @@ function ResultadoRelatorio({ aba, dados }) {
       <RelatorioOrcamentosAnalitico dados={dados} />
     ) : (
       <RelatorioOrcamentosSintetico dados={dados} />
+    );
+  }
+
+  if (aba === "ordens-servico") {
+    return analitico ? (
+      <RelatorioOrdensServicoAnalitico dados={dados} />
+    ) : (
+      <RelatorioOrdensServicoSintetico dados={dados} />
     );
   }
 
