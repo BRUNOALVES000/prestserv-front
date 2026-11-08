@@ -32,6 +32,7 @@ import DetalharOrdemServico from "../pages/ordensServico/DetalharOrdemServico";
  * arquivo principal.
  */
 const Home = lazy(() => import("../pages/Home"));
+const Relatorios = lazy(() => import("../pages/relatorios/Relatorios"));
 
 function CarregandoPagina() {
   return (
@@ -77,6 +78,14 @@ export default function AppRoutes() {
           <Route path="orcamentos/:id/precificacao" element={ <PrecificacaoOrcamento />} />
           <Route path="ordens-servico" element={<ListaOrdensServico />} />
           <Route path="ordens-servico/:id" element={<DetalharOrdemServico />} />
+          <Route
+            path="relatorios"
+            element={
+              <Suspense fallback={<CarregandoPagina />}>
+                <Relatorios />
+              </Suspense>
+            }
+          />
           <Route path="meu-perfil" element={<MeuPerfil />} />
         </Route>
       </Route>
