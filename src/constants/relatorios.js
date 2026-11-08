@@ -26,6 +26,15 @@ export const ABAS_RELATORIO = [
     rotuloStatus: "Status",
     arquivo: "ordens_servico",
   },
+  {
+    valor: "servicos",
+    rotulo: "Serviços",
+    titulo: "Serviços mais orçados",
+    descricao:
+      "Itens dos orçamentos aprovados no período, pela data da aprovação.",
+    campos: ["servico"],
+    arquivo: "servicos",
+  },
 ];
 
 export const MODO_RELATORIO_LABEL = {

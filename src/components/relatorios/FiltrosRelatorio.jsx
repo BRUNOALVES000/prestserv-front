@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 
 import CaixaMensagem from "../comum/CaixaMensagem";
 import { listarColaboradores } from "../../api/colaboradores";
+import { listarServicos } from "../../api/servicos";
 import { CARGO_COLABORADOR_LABEL } from "../../constants/colaboradores";
 import { STATUS_ORDEM_SERVICO_LABEL } from "../../constants/ordensServico";
 import { SITUACAO_RELATORIO_ORCAMENTO_LABEL } from "../../constants/relatorios";
@@ -99,6 +100,16 @@ function montarOpcoesTecnicos(colaboradores) {
 }
 
 /*
+ * Os serviços do filtro, todos, inclusive os inativos, na ordem da API.
+ */
+function montarOpcoesServicos(servicos) {
+  return servicos.map((servico) => ({
+    valor: String(servico.id),
+    rotulo: rotuloInativo(servico, servico.nome),
+  }));
+}
+
+/*
  * As abas com uma lista própria no filtro: a busca, a montagem das opções
  * e o título do erro.
  */
@@ -107,6 +118,11 @@ const LISTA_POR_ABA = {
     buscar: listarColaboradores,
     montar: montarOpcoesTecnicos,
     tituloErro: "Não foi possível carregar os técnicos.",
+  },
+  servicos: {
+    buscar: listarServicos,
+    montar: montarOpcoesServicos,
+    tituloErro: "Não foi possível carregar os serviços.",
   },
 };
 
@@ -198,6 +214,21 @@ function FormularioFiltros({
               erro={errosCampos.status}
             />
           </>
+        )}
+
+        {aba === "servicos" && (
+          <div>
+            <CampoSelecao
+              nome="servico"
+              rotulo="Serviço"
+              textoTodos="Todos"
+              opcoes={opcoesLista}
+              register={register}
+              erro={errosCampos.servico}
+            />
+
+            {erroLista}
+          </div>
         )}
       </div>
 
