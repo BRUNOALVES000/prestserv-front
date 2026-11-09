@@ -76,7 +76,7 @@ export default function RelatorioOrdensServicoSintetico({ dados }) {
 
         {totais && (
           <li className="border border-gray-300 bg-gray-50 rounded-lg shadow-sm p-4">
-            <p className="text-sm font-semibold text-gray-800">Totais</p>
+            <p className="text-sm font-semibold text-gray-800">Total</p>
 
             <LinhasCartao linha={totais} />
           </li>
@@ -126,7 +126,7 @@ export default function RelatorioOrdensServicoSintetico({ dados }) {
 
             {totais && (
               <tr className="border-gray-300 border-b last:border-b-0 bg-gray-50 font-semibold">
-                <td className="px-4 py-3">Totais</td>
+                <td className="px-4 py-3">Total</td>
 
                 <CelulasContagem linha={totais} />
               </tr>
