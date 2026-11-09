@@ -49,7 +49,8 @@ function NumeroOrcamento({ orcamento, podeAbrir }) {
 
 /*
  * Uma ordem de serviço por linha: cartões até 1280 px de largura e tabela a
- * partir disso. Nos relatórios, as datas aparecem só com o dia.
+ * partir disso. Nos relatórios, as datas aparecem só com o dia. O tempo
+ * aparece como "-" na ordem de serviço que nunca começou.
  */
 export default function RelatorioOrdensServicoAnalitico({ dados }) {
   const { usuario } = useAuth();
@@ -144,7 +145,7 @@ export default function RelatorioOrdensServicoAnalitico({ dados }) {
                 Concluída
               </th>
 
-              <th className="px-4 py-3 font-semibold whitespace-nowrap w-28">
+              <th className="px-4 py-3 font-semibold whitespace-nowrap w-36">
                 Tempo
               </th>
 
@@ -209,7 +210,7 @@ export default function RelatorioOrdensServicoAnalitico({ dados }) {
                     {formatarData(ordemServico.concluido_em)}
                   </td>
 
-                  <td className="px-4 py-3 truncate max-w-0">
+                  <td className="px-4 py-3 whitespace-nowrap">
                     {formatarDuracao(ordemServico.tempo_efetivo_segundos)}
                   </td>
 
