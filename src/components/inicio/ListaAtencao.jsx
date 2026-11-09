@@ -18,10 +18,12 @@ function textoEspera(dias) {
 }
 
 /*
- * Texto do atraso da ordem de serviço, em dias.
+ * Texto do atraso no início da ordem de serviço, em dias.
  */
 function textoAtraso(dias) {
-  return dias === 1 ? "1 dia de atraso" : `${dias} dias de atraso`;
+  return dias === 1
+    ? "Início atrasado há 1 dia"
+    : `Início atrasado há ${dias} dias`;
 }
 
 /*
@@ -97,7 +99,7 @@ export default function ListaAtencao({ itens }) {
       </ul>
 
       <p className="mt-2 text-xs text-gray-500">
-        Os orçamentos aguardando aprovação há mais tempo e as ordens de serviço atrasadas, até 5 itens.
+        Os orçamentos aguardando aprovação há mais tempo e as ordens de serviço com o início atrasado, até 5 itens.
       </p>
     </>
   );

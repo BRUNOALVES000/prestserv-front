@@ -136,7 +136,7 @@ export default function RelatorioOrdensServicoSintetico({ dados }) {
       </div>
 
       <p className="text-xs text-gray-500">
-        Em aberto inclui as atrasadas. O tempo efetivo médio conta só as ordens de serviço concluídas.
+        Em aberto inclui as atrasadas, que ainda aguardam execução com a data prevista já passada. O tempo efetivo médio conta só as ordens de serviço concluídas.
       </p>
     </div>
   );

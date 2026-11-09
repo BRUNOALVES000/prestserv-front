@@ -42,7 +42,7 @@ export default function SecaoOrdensServicoInicio({ ordensServico }) {
       </div>
 
       <p className="mt-2 text-xs text-gray-500">
-        Atrasadas são as ordens de serviço em aberto com a data prevista já passada. Elas também contam no status.
+        Atrasadas são as ordens de serviço que ainda aguardam execução com a data prevista já passada. Elas também contam no status.
       </p>
     </section>
   );

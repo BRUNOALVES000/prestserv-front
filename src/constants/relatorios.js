@@ -21,7 +21,7 @@ export const ABAS_RELATORIO = [
     rotulo: "OS por técnico",
     titulo: "Ordens de serviço por técnico",
     descricao:
-      "Ordens de serviço criadas no período, pelo técnico responsável atual. O status e o atraso são os de hoje.",
+      "Ordens de serviço criadas no período, pelo técnico responsável atual. O status e o atraso no início são os de hoje.",
     campos: ["tecnico", "status"],
     rotuloStatus: "Status",
     arquivo: "ordens_servico",
