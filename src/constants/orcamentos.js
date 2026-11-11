@@ -22,6 +22,8 @@ export const STATUS_ORCAMENTO_CLASSE = {
   REPROVADO: "bg-red-100 text-red-700 border-red-200",
 };
 
+export const SELO_VENCIDO_CLASSE = "bg-gray-100 text-gray-700 border-gray-300";
+
 export const AVISO_REATIVACAO_LABEL = {
   SERVICO_INATIVO: "Serviço inativo no catálogo: preço mantido",
   SERVICO_INCOMPATIVEL: "Serviço alterado no catálogo, tipo ou unidade: preço mantido",

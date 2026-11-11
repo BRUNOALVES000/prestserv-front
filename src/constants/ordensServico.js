@@ -32,6 +32,8 @@ export const PRIORIDADE_ORDEM_SERVICO_LABEL = {
 
 export const SELO_URGENTE_CLASSE = "bg-red-100 text-red-700 border-red-200";
 
+export const SELO_ATRASADA_CLASSE = "bg-red-100 text-red-700 border-red-200";
+
 export const SELO_PAUSA_EXCECAO_CLASSE =
   "bg-amber-100 text-amber-700 border-amber-200";
 

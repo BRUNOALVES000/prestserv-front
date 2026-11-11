@@ -33,4 +33,6 @@ export const PERMISSAO = {
   DEFINIR_ORDEM_SERVICO: "ordens_servico.definir_ordem_servico",
   CANCELAR_ORDEM_SERVICO: "ordens_servico.cancelar_ordem_servico",
   EXECUTAR_ORDEM_SERVICO: "ordens_servico.executar_ordem_servico",
+
+  VER_RELATORIOS: "relatorios.ver_relatorios",
 };

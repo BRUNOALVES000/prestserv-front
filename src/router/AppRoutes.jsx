@@ -1,10 +1,9 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { PrivateRoute } from "../components/auth/PrivateRoute";
 import Layout from "../components/layout/Layout";
 import Login from "../pages/Login";
 import RedefinirSenha from "../pages/RedefinirSenha";
-import Home from "../pages/Home";
 import MeuPerfil from "../pages/MeuPerfil";
 import ListaClientes from "../pages/clientes/ListaClientes";
 import CriarCliente from "../pages/clientes/CriarCliente";
@@ -28,6 +27,21 @@ import PrecificacaoOrcamento from "../pages/orcamentos/PrecificacaoOrcamento";
 import ListaOrdensServico from "../pages/ordensServico/ListaOrdensServico";
 import DetalharOrdemServico from "../pages/ordensServico/DetalharOrdemServico";
 
+/*
+ * As telas com gráficos carregam à parte, para o Recharts não entrar no
+ * arquivo principal.
+ */
+const Home = lazy(() => import("../pages/Home"));
+const Relatorios = lazy(() => import("../pages/relatorios/Relatorios"));
+
+function CarregandoPagina() {
+  return (
+    <p className="flex items-center justify-center mt-8 text-gray-500 text-sm font-bold">
+      Carregando...
+    </p>
+  );
+}
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -35,7 +49,14 @@ export default function AppRoutes() {
       <Route path="/redefinir-senha" element={<RedefinirSenha />} />
       <Route element={<PrivateRoute />}>
         <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
+          <Route
+            index
+            element={
+              <Suspense fallback={<CarregandoPagina />}>
+                <Home />
+              </Suspense>
+            }
+          />
           <Route path="clientes" element={<ListaClientes />} />
           <Route path="clientes/novo" element={<CriarCliente />} />
           <Route path="clientes/:id" element={<DetalharCliente />} />
@@ -57,6 +78,14 @@ export default function AppRoutes() {
           <Route path="orcamentos/:id/precificacao" element={ <PrecificacaoOrcamento />} />
           <Route path="ordens-servico" element={<ListaOrdensServico />} />
           <Route path="ordens-servico/:id" element={<DetalharOrdemServico />} />
+          <Route
+            path="relatorios"
+            element={
+              <Suspense fallback={<CarregandoPagina />}>
+                <Relatorios />
+              </Suspense>
+            }
+          />
           <Route path="meu-perfil" element={<MeuPerfil />} />
         </Route>
       </Route>
