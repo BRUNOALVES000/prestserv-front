@@ -39,6 +39,15 @@ const UNIDADE_MEDIDA_PRECIFICACAO_LABEL = {
 };
 
 
+/*
+ * Texto só de leitura mostrado inteiro, sem rolagem interna, com as quebras
+ * de linha, no visual dos campos bloqueados. A altura mínima é a de um
+ * campo de uma linha.
+ */
+const CLASSE_TEXTO_LEITURA =
+  "w-full min-h-[38px] border border-gray-200 bg-gray-100 text-gray-600 shadow-sm rounded px-3 py-2 text-sm whitespace-pre-wrap break-words cursor-not-allowed";
+
+
 const UNIDADES_AVALIACAO = [
   "UNIDADE",
   "METRO",
@@ -932,7 +941,7 @@ export default function ModalPrecificacao({
 
 
           <div className="space-y-4 border border-gray-300 rounded-lg p-4 shadow-sm bg-gray-50">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 items-end gap-4">
               {/* Serviço */}
               <div>
                 <label className="block text-sm font-medium mb-1">
@@ -1008,17 +1017,15 @@ export default function ModalPrecificacao({
                   Descrição do serviço
                 </label>
 
-                <textarea
-                  readOnly
-                  value={
-                    obterDescricaoServico(
-                      servicoSelecionado
-                    )
-                  }
-                  placeholder="Sem descrição cadastrada."
-                  rows={3}
-                  className="w-full border border-gray-200 bg-gray-100 text-gray-600 shadow-sm rounded px-3 py-2 text-sm outline-none resize-none cursor-not-allowed"
-                />
+                <div className={CLASSE_TEXTO_LEITURA}>
+                  {obterDescricaoServico(
+                    servicoSelecionado
+                  ) || (
+                    <span className="text-gray-400">
+                      Sem descrição cadastrada.
+                    </span>
+                  )}
+                </div>
               </div>
 
 
@@ -1029,16 +1036,11 @@ export default function ModalPrecificacao({
                     Parecer técnico
                   </label>
 
-                  <textarea
-                    readOnly
-                    value={
-                      item
-                        ?.parecer_tecnico ||
-                      ""
-                    }
-                    rows={4}
-                    className="w-full border border-gray-200 bg-gray-100 text-gray-600 shadow-sm rounded px-3 py-2 text-sm outline-none resize-none cursor-not-allowed"
-                  />
+                  <div className={CLASSE_TEXTO_LEITURA}>
+                    {item
+                      ?.parecer_tecnico ||
+                      ""}
+                  </div>
                 </div>
               )}
 
@@ -1090,7 +1092,7 @@ export default function ModalPrecificacao({
             {(itemAvaliacao ||
               itemFixo ||
               servicoSelecionado) && (
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 border-t border-gray-300 pt-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 items-end gap-3 border-t border-gray-300 pt-4">
                 {/* Unidade */}
                 <div>
                   <label className="block text-sm font-medium mb-1">
