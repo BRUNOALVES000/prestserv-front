@@ -14,6 +14,7 @@ import CaixaMensagem from "../../components/comum/CaixaMensagem";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
 import { useMensagemNavegacao } from "../../hooks/useMensagemNavegacao";
+import { SELO_VENCIDO_CLASSE } from "../../constants/orcamentos";
 
 const STATUS_ORCAMENTO_LABEL = {
   RASCUNHO: "Rascunho",
@@ -135,7 +136,7 @@ function SelosOrcamento({ orcamento }) {
       </span>
 
       {orcamento.esta_vencido && (
-        <span className="inline-flex justify-center w-40 px-2 py-1 rounded-lg text-xs bg-gray-100 text-gray-700 border border-gray-300">
+        <span className={`inline-flex justify-center w-40 px-2 py-1 rounded-lg text-xs border ${SELO_VENCIDO_CLASSE}`}>
           Vencido
         </span>
       )}

@@ -264,7 +264,6 @@ export default function ClienteForm({
             maxLength={200}
             {...register("nome", {
               required: "Campo obrigatório.",
-              //maxLength: { value: 200, message: "Máximo de 200 caracteres."},
             })}
             className="w-full border border-gray-300 shadow-sm rounded px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-400"
           />
@@ -287,7 +286,6 @@ export default function ClienteForm({
             title={modoEdicao ? "O documento não pode ser alterado após o cadastro." : ""}
             {...register("documento", {
               required: "Campo obrigatório.",
-              //maxLength: { value: 18, message: "Máximo de 18 caracteres."},
               validate: (v) => {
                 const n = somenteDigitos(v);
                 return cpf.isValid(n) || cnpj.isValid(n) || "CPF ou CNPJ inválido.";
@@ -396,10 +394,7 @@ export default function ClienteForm({
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-semibold text-sm text-gray-700">Endereço {index + 1}</span>
 
-                  {/* Remover somente se for endereço novo */}
-                  {/* className="text-xs text-red-500 hover:underline"> */}
-                  {/* {enderecos.length > 1 && ( */}
-                  {/* onClick={() => removerEndereco(index)} */}
+                  {/* A lixeira remove qualquer endereço quando há dois ou mais; com um só, fica desabilitada */}
                   <button
                     type="button"
                     title={
@@ -472,7 +467,6 @@ export default function ClienteForm({
                       maxLength={200}
                       {...register(`enderecos.${index}.logradouro`, {
                         required: "Campo obrigatório.",
-                        //maxLength: { value: 200, message: "Máximo de 200 caracteres."},
                       })}
                       className="w-full border border-gray-300 shadow-sm rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-gray-400"
                     />
@@ -488,7 +482,6 @@ export default function ClienteForm({
                       maxLength={10}
                       {...register(`enderecos.${index}.numero`, {
                         required: "Campo obrigatório.",
-                        //maxLength: { value: 10, message: "Máximo de 10 caracteres."},
                       })}
                       className="w-full border border-gray-300 shadow-sm rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-gray-400"
                     />
@@ -520,7 +513,6 @@ export default function ClienteForm({
                       maxLength={100}
                       {...register(`enderecos.${index}.bairro`, {
                         required: "Campo obrigatório.",
-                        //maxLength: { value: 100, message: "Máximo de 100 caracteres."},
                       })}
                       className="w-full border border-gray-300 shadow-sm rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-gray-400"
                     />
@@ -536,7 +528,6 @@ export default function ClienteForm({
                       maxLength={100}
                       {...register(`enderecos.${index}.cidade`, {
                         required: "Campo obrigatório.",
-                        //maxLength: { value: 100, message: "Máximo de 100 caracteres."},
                       })}
                       className="w-full border border-gray-300 shadow-sm rounded px-2 py-1 text-sm outline-none focus:ring-1 focus:ring-gray-400"
                     />

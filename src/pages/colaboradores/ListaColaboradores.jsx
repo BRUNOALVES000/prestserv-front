@@ -6,6 +6,7 @@ import {
   reativarColaborador,
 } from "../../api/colaboradores";
 import ModalConfirmacao from "../../components/comum/ModalConfirmacao";
+import SeloStatusColaborador from "../../components/colaboradores/SeloStatusColaborador";
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
@@ -37,23 +38,6 @@ function formatarCargo(cargo, acessoSistema) {
     default:
       return cargo || "";
   }
-}
-
-/*
- * Selo de ativo ou inativo, o mesmo no cartão e na tabela.
- */
-function SeloStatusColaborador({ ativo }) {
-  const classeCor = ativo
-    ? "bg-green-100 text-green-700 border border-green-200"
-    : "bg-gray-100 text-gray-700 border border-gray-200";
-
-  return (
-    <span
-      className={`inline-flex justify-center w-16 px-2 py-1 rounded-lg text-xs ${classeCor}`}
-    >
-      {ativo ? "Ativo" : "Inativo"}
-    </span>
-  );
 }
 
 /*
@@ -178,16 +162,12 @@ export default function ListaColaboradores() {
   }, []);
 
   const colaboradoresFiltrados = useMemo(() => {
-    //const termoBusca = (busca || "").trim().toLowerCase();
     const termoBusca = normalizarTextoComparacao(busca);
     if (!termoBusca) return colaboradores;
 
     return colaboradores.filter((colaborador) => {
       const nome = normalizarTextoComparacao(colaborador?.nome);
       const cargo = normalizarTextoComparacao(formatarCargo(colaborador?.cargo, colaborador?.acesso_sistema));
-      //const nome = (colaborador?.nome || "").toLowerCase();
-      //const telefone = String(colaborador?.telefone || "");
-      //const cargo = (colaborador?.cargo || "").toLowerCase();
 
       return (
         nome.includes(termoBusca) ||

@@ -117,11 +117,31 @@ export default function ItemOrcamentoModal({
   ] = useState(null);
 
 
-  useEffect(() => {
-    if (!estaAberto) {
-      return;
-    }
+  /*
+   * Reinicia os campos ao abrir o modal e ao trocar de item com ele
+   * aberto. A comparação com a abertura anterior é feita durante a
+   * renderização, e não num efeito, para não renderizar duas vezes.
+   */
+  const [
+    aberturaAnterior,
+    setAberturaAnterior,
+  ] = useState({
+    estaAberto: false,
+    item: null,
+  });
 
+  if (
+    aberturaAnterior.estaAberto !== estaAberto ||
+    aberturaAnterior.item !== item
+  ) {
+    setAberturaAnterior({ estaAberto, item });
+
+    if (estaAberto) {
+      reiniciarCampos();
+    }
+  }
+
+  function reiniciarCampos() {
     setErro(null);
 
     if (item) {
@@ -138,10 +158,7 @@ export default function ItemOrcamentoModal({
 
     setServicoSelecionadoId("");
     setQuantidade("");
-  }, [
-    estaAberto,
-    item,
-  ]);
+  }
 
 
   useEffect(() => {

@@ -7,6 +7,7 @@ import {
   reenviarCredenciaisColaborador,
 } from "../../api/colaboradores";
 import ModalConfirmacao from "../../components/comum/ModalConfirmacao";
+import SeloStatusColaborador from "../../components/colaboradores/SeloStatusColaborador";
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
@@ -210,13 +211,7 @@ export default function DetalharColaborador() {
           <h1 className="text-2xl font-bold text-gray-800">{colaborador.nome}</h1>
           <div className="flex items-center gap-2 mt-2">
             <span className="text-sm font-medium text-gray-500">ID: {colaborador.id}</span>
-            <span className={`inline-flex justify-center w-16 px-2 py-0.5 text-xs font-semibold rounded-lg border ${
-              colaborador.ativo
-                ? "bg-green-100 text-green-700 border-green-200"
-                : "bg-gray-200 text-gray-700 border-gray-300"
-            }`}>
-              {colaborador.ativo ? "Ativo" : "Inativo"}
-            </span>
+            <SeloStatusColaborador ativo={colaborador.ativo} />
           </div>
         </div>
 
@@ -339,23 +334,6 @@ export default function DetalharColaborador() {
               <span className="text-gray-900 font-medium">{colaborador.acesso_sistema ? "Sim" : "Não"}</span>
             </div>
           </div>
-{/*
-          <div className="mt-5">
-            {colaborador.acesso_sistema && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
-                <div>
-                  <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Usuário de acesso</span>
-                  <span className="text-gray-900 font-medium">{colaborador.username_acesso || "-"}</span>
-                </div>
-
-                <div>
-                  <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Alteração de senha pendente</span>
-                  <span className="text-gray-900 font-medium">{colaborador.alterar_senha_pendente ? "Sim" : "Não"}</span>
-                </div>
-              </div>
-            )}
-          </div>
-*/}
         </section>
 
         <section>

@@ -1,7 +1,10 @@
 import React from 'react'
 import { twMerge } from 'tailwind-merge'
 
-export function TextArea({ name="", rows="5", maxLength="500", className, ...props }) {
+export function TextArea({ rows="5", maxLength="500", className, ...propsRecebidas }) {
+  // O name fica fora das props repassadas ao textarea.
+  const { name: _name, ...props } = propsRecebidas;
+
   return (
     <>
       <textarea

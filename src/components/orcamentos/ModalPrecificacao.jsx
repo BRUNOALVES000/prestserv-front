@@ -1,6 +1,7 @@
 import React, {
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -37,6 +38,27 @@ const UNIDADE_MEDIDA_PRECIFICACAO_LABEL = {
   SERVICO_COMPLETO:
     "Serviço completo",
 };
+
+
+/*
+ * Lista do select de serviços: altura máxima de antes, altura a partir da
+ * qual ela abre embaixo mesmo com mais espaço em cima, e a folga até a
+ * borda do modal (margem, borda da lista e um respiro).
+ */
+const ALTURA_MAXIMA_LISTA_SERVICOS = 300;
+
+const ALTURA_MINIMA_LISTA_ABAIXO = 160;
+
+const FOLGA_LISTA_SERVICOS = 14;
+
+
+/*
+ * Texto só de leitura mostrado inteiro, sem rolagem interna, com as quebras
+ * de linha, no visual dos campos bloqueados. A altura mínima é a de um
+ * campo de uma linha.
+ */
+const CLASSE_TEXTO_LEITURA =
+  "w-full min-h-[38px] border border-gray-200 bg-gray-100 text-gray-600 shadow-sm rounded px-3 py-2 text-sm whitespace-pre-wrap break-words cursor-not-allowed";
 
 
 const UNIDADES_AVALIACAO = [
@@ -276,13 +298,53 @@ export default function ModalPrecificacao({
     setErro,
   ] = useState(null);
 
+  const [
+    posicaoListaServicos,
+    setPosicaoListaServicos,
+  ] = useState({
+    placement: "bottom",
+    maxHeight: ALTURA_MAXIMA_LISTA_SERVICOS,
+  });
 
-  useEffect(() => {
-    if (!estaAberto) {
-      return;
+  const caixaModalRef =
+    useRef(null);
+
+  const seletorServicoRef =
+    useRef(null);
+
+
+  /*
+   * Reinicia os campos ao abrir o modal e ao trocar de item com ele
+   * aberto. A comparação com a abertura anterior é feita durante a
+   * renderização, e não num efeito, para não renderizar duas vezes.
+   */
+  const [
+    aberturaAnterior,
+    setAberturaAnterior,
+  ] = useState({
+    estaAberto: false,
+    item: null,
+  });
+
+
+  if (
+    aberturaAnterior.estaAberto !==
+      estaAberto ||
+    aberturaAnterior.item !==
+      item
+  ) {
+    setAberturaAnterior({
+      estaAberto,
+      item,
+    });
+
+    if (estaAberto) {
+      reiniciarCampos();
     }
+  }
 
 
+  function reiniciarCampos() {
     setErro(
       null
     );
@@ -381,12 +443,7 @@ export default function ModalPrecificacao({
     setDescricaoValorZero(
       ""
     );
-  }, [
-    estaAberto,
-    item,
-    itemAvaliacao,
-    itemFixo,
-  ]);
+  }
 
 
   useEffect(() => {
@@ -586,6 +643,67 @@ export default function ModalPrecificacao({
       precoUnitario,
       precoFixo,
     ]);
+
+
+  /*
+   * Ao abrir, a lista do select de serviços é medida contra a caixa do
+   * modal: abre embaixo quando cabe ou quando há mais espaço embaixo que em
+   * cima; senão, em cima. A altura máxima é o espaço até a borda da caixa,
+   * com rolagem própria, para a lista não passar da borda nem fazer o
+   * modal crescer ou rolar.
+   */
+  function posicionarListaServicos() {
+    const caixa =
+      caixaModalRef.current;
+
+    const seletor =
+      seletorServicoRef.current;
+
+    if (!caixa || !seletor) {
+      return;
+    }
+
+
+    const limites =
+      caixa.getBoundingClientRect();
+
+    const controle =
+      seletor.getBoundingClientRect();
+
+    const espacoAbaixo =
+      limites.bottom -
+      controle.bottom -
+      FOLGA_LISTA_SERVICOS;
+
+    const espacoAcima =
+      controle.top -
+      limites.top -
+      FOLGA_LISTA_SERVICOS;
+
+    const abrirAbaixo =
+      espacoAbaixo >=
+        ALTURA_MINIMA_LISTA_ABAIXO ||
+      espacoAbaixo >= espacoAcima;
+
+
+    setPosicaoListaServicos({
+      placement:
+        abrirAbaixo
+          ? "bottom"
+          : "top",
+
+      maxHeight:
+        Math.max(
+          0,
+          Math.min(
+            ALTURA_MAXIMA_LISTA_SERVICOS,
+            abrirAbaixo
+              ? espacoAbaixo
+              : espacoAcima
+          )
+        ),
+    });
+  }
 
 
   function selecionarServico(
@@ -897,7 +1015,10 @@ export default function ModalPrecificacao({
         }
       }}
     >
-      <div className="w-full max-w-3xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-y-auto">
+      <div
+        ref={caixaModalRef}
+        className="w-full max-w-3xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-y-auto"
+      >
         <div className="p-5">
           {/* Cabeçalho */}
           <div className="flex items-center justify-between mb-4">
@@ -932,7 +1053,7 @@ export default function ModalPrecificacao({
 
 
           <div className="space-y-4 border border-gray-300 rounded-lg p-4 shadow-sm bg-gray-50">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 items-end gap-4">
               {/* Serviço */}
               <div>
                 <label className="block text-sm font-medium mb-1">
@@ -946,18 +1067,33 @@ export default function ModalPrecificacao({
                 </label>
 
                 {novoFixo ? (
-                  <SelectPesquisa
-                    options={
-                      opcoesServicos
-                    }
-                    value={
-                      opcaoServicoSelecionada
-                    }
-                    onChange={
-                      selecionarServico
-                    }
-                    placeholder="Selecione um serviço fixo..."
-                  />
+                  <div ref={seletorServicoRef}>
+                    <SelectPesquisa
+                      options={
+                        opcoesServicos
+                      }
+                      value={
+                        opcaoServicoSelecionada
+                      }
+                      onChange={
+                        selecionarServico
+                      }
+                      placeholder="Selecione um serviço fixo..."
+                      onMenuOpen={
+                        posicionarListaServicos
+                      }
+                      menuPlacement={
+                        posicaoListaServicos.placement
+                      }
+                      maxMenuHeight={
+                        posicaoListaServicos.maxHeight
+                      }
+                      minMenuHeight={
+                        posicaoListaServicos.maxHeight
+                      }
+                      menuShouldScrollIntoView={false}
+                    />
+                  </div>
                 ) : (
                   <input
                     type="text"
@@ -1008,17 +1144,15 @@ export default function ModalPrecificacao({
                   Descrição do serviço
                 </label>
 
-                <textarea
-                  readOnly
-                  value={
-                    obterDescricaoServico(
-                      servicoSelecionado
-                    )
-                  }
-                  placeholder="Sem descrição cadastrada."
-                  rows={3}
-                  className="w-full border border-gray-200 bg-gray-100 text-gray-600 shadow-sm rounded px-3 py-2 text-sm outline-none resize-none cursor-not-allowed"
-                />
+                <div className={CLASSE_TEXTO_LEITURA}>
+                  {obterDescricaoServico(
+                    servicoSelecionado
+                  ) || (
+                    <span className="text-gray-400">
+                      Sem descrição cadastrada.
+                    </span>
+                  )}
+                </div>
               </div>
 
 
@@ -1029,16 +1163,11 @@ export default function ModalPrecificacao({
                     Parecer técnico
                   </label>
 
-                  <textarea
-                    readOnly
-                    value={
-                      item
-                        ?.parecer_tecnico ||
-                      ""
-                    }
-                    rows={4}
-                    className="w-full border border-gray-200 bg-gray-100 text-gray-600 shadow-sm rounded px-3 py-2 text-sm outline-none resize-none cursor-not-allowed"
-                  />
+                  <div className={CLASSE_TEXTO_LEITURA}>
+                    {item
+                      ?.parecer_tecnico ||
+                      ""}
+                  </div>
                 </div>
               )}
 
@@ -1090,7 +1219,7 @@ export default function ModalPrecificacao({
             {(itemAvaliacao ||
               itemFixo ||
               servicoSelecionado) && (
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 border-t border-gray-300 pt-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 items-end gap-3 border-t border-gray-300 pt-4">
                 {/* Unidade */}
                 <div>
                   <label className="block text-sm font-medium mb-1">

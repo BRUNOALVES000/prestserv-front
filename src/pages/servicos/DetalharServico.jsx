@@ -6,6 +6,7 @@ import {
   reativarServico,
 } from "../../api/servicos";
 import ModalConfirmacao from "../../components/comum/ModalConfirmacao";
+import SeloStatusServico from "../../components/servicos/SeloStatusServico";
 import {
   TIPO_PRECO_SERVICO,
   TIPO_PRECO_SERVICO_LABEL,
@@ -188,13 +189,7 @@ export default function DetalharServico() {
           <h1 className="text-2xl font-bold text-gray-800 break-words">{servico.nome}</h1>
           <div className="flex items-center gap-2 mt-2">
             <span className="text-sm font-medium text-gray-500">ID: {servico.id}</span>
-            <span className={`inline-flex justify-center w-16 px-2 py-0.5 text-xs font-semibold rounded-lg border ${
-              servico.ativo
-                ? "bg-green-100 text-green-700 border-green-200"
-                : "bg-gray-200 text-gray-700 border-gray-300"
-            }`}>
-              {servico.ativo ? "Ativo" : "Inativo"}
-            </span>
+            <SeloStatusServico ativo={servico.ativo} />
           </div>
         </div>
 
