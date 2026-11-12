@@ -25,7 +25,10 @@ import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
 import { useMensagemNavegacao } from "../../hooks/useMensagemNavegacao";
 import { ehNaoEncontrado } from "../../utils/mensagensErro";
-import { MENSAGEM_ORCAMENTO_FORA_DO_ACESSO } from "../../constants/orcamentos";
+import {
+  MENSAGEM_ORCAMENTO_FORA_DO_ACESSO,
+  SELO_VENCIDO_CLASSE,
+} from "../../constants/orcamentos";
 import {
   formatarCep,
   formatarDocumento,
@@ -1357,7 +1360,7 @@ export default function DetalharOrcamento() {
               </span>
 
               {orcamento.esta_vencido && (
-                <span className="inline-flex justify-center px-3 py-0.5 text-xs font-semibold rounded-lg border bg-gray-200 text-gray-700 border-gray-300">
+                <span className={`inline-flex justify-center px-3 py-0.5 text-xs font-semibold rounded-lg border ${SELO_VENCIDO_CLASSE}`}>
                   Vencido
                 </span>
               )}

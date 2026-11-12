@@ -6,6 +6,7 @@ import {
   reativarCliente,
 } from "../../api/clientes";
 import ModalConfirmacao from "../../components/comum/ModalConfirmacao";
+import SeloStatusCliente from "../../components/clientes/SeloStatusCliente";
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
@@ -153,13 +154,7 @@ export default function DetalharCliente() {
           <h1 className="text-2xl font-bold text-gray-800">{cliente.nome}</h1>
           <div className="flex items-center gap-2 mt-2">
             <span className="text-sm font-medium text-gray-500">ID: {cliente.id}</span>
-            <span className={`inline-flex justify-center w-16 px-2 py-0.5 text-xs font-semibold rounded-lg border ${
-              cliente.ativo
-                ? "bg-green-100 text-green-700 border-green-200"
-                : "bg-gray-200 text-gray-700 border-gray-300"
-            }`}>
-              {cliente.ativo? "Ativo" : "Inativo"}
-            </span>
+            <SeloStatusCliente ativo={cliente.ativo} />
           </div>
         </div>
 

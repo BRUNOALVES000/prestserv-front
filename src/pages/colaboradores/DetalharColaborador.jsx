@@ -7,6 +7,7 @@ import {
   reenviarCredenciaisColaborador,
 } from "../../api/colaboradores";
 import ModalConfirmacao from "../../components/comum/ModalConfirmacao";
+import SeloStatusColaborador from "../../components/colaboradores/SeloStatusColaborador";
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
@@ -210,13 +211,7 @@ export default function DetalharColaborador() {
           <h1 className="text-2xl font-bold text-gray-800">{colaborador.nome}</h1>
           <div className="flex items-center gap-2 mt-2">
             <span className="text-sm font-medium text-gray-500">ID: {colaborador.id}</span>
-            <span className={`inline-flex justify-center w-16 px-2 py-0.5 text-xs font-semibold rounded-lg border ${
-              colaborador.ativo
-                ? "bg-green-100 text-green-700 border-green-200"
-                : "bg-gray-200 text-gray-700 border-gray-300"
-            }`}>
-              {colaborador.ativo ? "Ativo" : "Inativo"}
-            </span>
+            <SeloStatusColaborador ativo={colaborador.ativo} />
           </div>
         </div>
 
