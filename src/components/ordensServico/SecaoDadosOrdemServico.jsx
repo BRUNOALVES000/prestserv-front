@@ -129,11 +129,6 @@ export default function SecaoDadosOrdemServico({
 
   return (
     <>
-      <ModalItemOrdemServico
-        item={itemSelecionado}
-        onFechar={() => setItemSelecionado(null)}
-      />
-
       <section>
         <h2 className="text-lg font-semibold border-b border-gray-400 pb-2 mb-4 text-gray-700">
           Dados da ordem de serviço
@@ -187,6 +182,16 @@ export default function SecaoDadosOrdemServico({
       </section>
 
       <section>
+        {/*
+         * O modal fica dentro da seção, e não solto entre as seções: como
+         * filho direto do container com space-y, o fundo fixo receberia a
+         * margem de baixo e deixaria uma faixa sem escurecer no pé da janela.
+         */}
+        <ModalItemOrdemServico
+          item={itemSelecionado}
+          onFechar={() => setItemSelecionado(null)}
+        />
+
         <h2 className="text-lg font-semibold border-b border-gray-400 pb-2 mb-4 text-gray-700">
           Itens do orçamento
         </h2>
