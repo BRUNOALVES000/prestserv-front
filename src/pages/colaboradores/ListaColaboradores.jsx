@@ -178,16 +178,12 @@ export default function ListaColaboradores() {
   }, []);
 
   const colaboradoresFiltrados = useMemo(() => {
-    //const termoBusca = (busca || "").trim().toLowerCase();
     const termoBusca = normalizarTextoComparacao(busca);
     if (!termoBusca) return colaboradores;
 
     return colaboradores.filter((colaborador) => {
       const nome = normalizarTextoComparacao(colaborador?.nome);
       const cargo = normalizarTextoComparacao(formatarCargo(colaborador?.cargo, colaborador?.acesso_sistema));
-      //const nome = (colaborador?.nome || "").toLowerCase();
-      //const telefone = String(colaborador?.telefone || "");
-      //const cargo = (colaborador?.cargo || "").toLowerCase();
 
       return (
         nome.includes(termoBusca) ||

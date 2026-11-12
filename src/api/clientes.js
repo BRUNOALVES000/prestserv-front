@@ -15,11 +15,6 @@ export async function criarCliente(dados) {
   return response.data;
 }
 
-//export async function atualizarCliente(id, dados) {
-//    const response = await api.put(`/clientes/${id}/`, dados);
-//    return response.data;
-//}
-
 export async function atualizarClienteParcial(id, dados) {
   const response = await api.patch(`/clientes/${id}/`, dados);
   return response.data;

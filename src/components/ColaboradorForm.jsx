@@ -50,20 +50,6 @@ function extrairErros(erro) {
 
   return [{ titulo: "Erro", msg: "Ocorreu um erro inesperado." }];
 }
-{/*
-function normalizarCargoAcesso(cargo) {
-  const cargoNormalizado = (cargo || "").trim().toUpperCase();
-
-  const mapa = {
-    ATENDENTE: "ATENDENTE",
-    GESTOR: "GESTOR",
-    TECNICO: "TECNICO",
-    TÉCNICO: "TECNICO",
-  };
-
-  return mapa[cargoNormalizado] || "";
-}
-*/}
 const mapaCampos = {
   detail: "Mensagem do Sistema",
   non_field_errors: "Atenção",
@@ -133,15 +119,9 @@ export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = 
   // carregamento de dados do backend no formulário.
   useEffect(() => {
     if (defaultValues) {
-      //const acessoSistemaInicial = Boolean(defaultValues.acesso_sistema);
-
       reset({
         ...defaultValues,
-        //acesso_sistema: acessoSistemaInicial,
         acesso_sistema: Boolean(defaultValues.acesso_sistema),
-        //cargo: acessoSistemaInicial
-          //? normalizarCargoAcesso(defaultValues.cargo)
-          //: defaultValues.cargo || "",
         cargo: defaultValues.cargo || "",
         endereco: {
           ...(defaultValues.endereco || {}),
@@ -150,18 +130,6 @@ export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = 
       });
     }
   }, [defaultValues, reset]);
-
-      /*
-        endereco: {
-          cep: defaultValues.endereco?.cep || "",
-          logradouro: defaultValues.endereco?.logradouro  || "",
-          numero: defaultValues.endereco?.numero || "",
-          complemento: defaultValues.endereco?.complemento || "",
-          bairro: defaultValues.endereco?.bairro || "",
-          cidade: defaultValues.endereco?.cidade || "",
-          estado: defaultValues.endereco?.estado || "",
-        },
-      */
 
   // submissão do formulario com normalização de dados do form para o backend
   async function handleFormSubmit(dados) {
@@ -381,9 +349,6 @@ export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = 
                 } else {
                   clearErrors("email");
                 }
-                //if (!e.target.checked) {
-                  //clearErrors("email");
-                //}
               },
             })}
             className="w-4 h-4 border border-gray-300 shadow-sm text-sm outline-none cursor-pointer"
@@ -420,7 +385,6 @@ export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = 
               type="text"
               maxLength={100}
               placeholder={modoEdicao && !defaultValues.acesso_sistema ? defaultValues.cargo : ""}
-              //placeholder={modoEdicao && !defaultValues.acesso_sistema ? defaultValues.cargo || "" : ""}
               {...register("cargo", {
                 required: "Campo obrigatório.",
                 validate: (cargo) => {
@@ -437,18 +401,6 @@ export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = 
                   }
 
                   return true;
-
-                  //const cargoNormalizado = cargo?.trim().toUpperCase();
-
-                  //if (!cargoNormalizado) {
-                    //return "Campo obrigatório.";
-                  //}
-
-                  //if (["ATENDENTE", "GESTOR", "TECNICO", "TÉCNICO"].includes(cargoNormalizado)) {
-                    //return "Cargo reservado para colaboradores com acesso ao sistema.";
-                  //}
-
-                  //return true;
                 },
               })}
               className="w-full border border-gray-300 shadow-sm rounded px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-gray-400"

@@ -339,23 +339,6 @@ export default function DetalharColaborador() {
               <span className="text-gray-900 font-medium">{colaborador.acesso_sistema ? "Sim" : "Não"}</span>
             </div>
           </div>
-{/*
-          <div className="mt-5">
-            {colaborador.acesso_sistema && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
-                <div>
-                  <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Usuário de acesso</span>
-                  <span className="text-gray-900 font-medium">{colaborador.username_acesso || "-"}</span>
-                </div>
-
-                <div>
-                  <span className="block text-xs font-medium text-gray-500 uppercase mb-1">Alteração de senha pendente</span>
-                  <span className="text-gray-900 font-medium">{colaborador.alterar_senha_pendente ? "Sim" : "Não"}</span>
-                </div>
-              </div>
-            )}
-          </div>
-*/}
         </section>
 
         <section>
