@@ -1,6 +1,7 @@
 import React, {
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -37,6 +38,18 @@ const UNIDADE_MEDIDA_PRECIFICACAO_LABEL = {
   SERVICO_COMPLETO:
     "Serviço completo",
 };
+
+
+/*
+ * Lista do select de serviços: altura máxima de antes, altura a partir da
+ * qual ela abre embaixo mesmo com mais espaço em cima, e a folga até a
+ * borda do modal (margem, borda da lista e um respiro).
+ */
+const ALTURA_MAXIMA_LISTA_SERVICOS = 300;
+
+const ALTURA_MINIMA_LISTA_ABAIXO = 160;
+
+const FOLGA_LISTA_SERVICOS = 14;
 
 
 /*
@@ -284,6 +297,20 @@ export default function ModalPrecificacao({
     erro,
     setErro,
   ] = useState(null);
+
+  const [
+    posicaoListaServicos,
+    setPosicaoListaServicos,
+  ] = useState({
+    placement: "bottom",
+    maxHeight: ALTURA_MAXIMA_LISTA_SERVICOS,
+  });
+
+  const caixaModalRef =
+    useRef(null);
+
+  const seletorServicoRef =
+    useRef(null);
 
 
   /*
@@ -618,6 +645,67 @@ export default function ModalPrecificacao({
     ]);
 
 
+  /*
+   * Ao abrir, a lista do select de serviços é medida contra a caixa do
+   * modal: abre embaixo quando cabe ou quando há mais espaço embaixo que em
+   * cima; senão, em cima. A altura máxima é o espaço até a borda da caixa,
+   * com rolagem própria, para a lista não passar da borda nem fazer o
+   * modal crescer ou rolar.
+   */
+  function posicionarListaServicos() {
+    const caixa =
+      caixaModalRef.current;
+
+    const seletor =
+      seletorServicoRef.current;
+
+    if (!caixa || !seletor) {
+      return;
+    }
+
+
+    const limites =
+      caixa.getBoundingClientRect();
+
+    const controle =
+      seletor.getBoundingClientRect();
+
+    const espacoAbaixo =
+      limites.bottom -
+      controle.bottom -
+      FOLGA_LISTA_SERVICOS;
+
+    const espacoAcima =
+      controle.top -
+      limites.top -
+      FOLGA_LISTA_SERVICOS;
+
+    const abrirAbaixo =
+      espacoAbaixo >=
+        ALTURA_MINIMA_LISTA_ABAIXO ||
+      espacoAbaixo >= espacoAcima;
+
+
+    setPosicaoListaServicos({
+      placement:
+        abrirAbaixo
+          ? "bottom"
+          : "top",
+
+      maxHeight:
+        Math.max(
+          0,
+          Math.min(
+            ALTURA_MAXIMA_LISTA_SERVICOS,
+            abrirAbaixo
+              ? espacoAbaixo
+              : espacoAcima
+          )
+        ),
+    });
+  }
+
+
   function selecionarServico(
     opcao
   ) {
@@ -927,7 +1015,10 @@ export default function ModalPrecificacao({
         }
       }}
     >
-      <div className="w-full max-w-3xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-y-auto">
+      <div
+        ref={caixaModalRef}
+        className="w-full max-w-3xl max-h-[90vh] md:ml-64 bg-white rounded-lg shadow-xl overflow-y-auto"
+      >
         <div className="p-5">
           {/* Cabeçalho */}
           <div className="flex items-center justify-between mb-4">
@@ -976,18 +1067,33 @@ export default function ModalPrecificacao({
                 </label>
 
                 {novoFixo ? (
-                  <SelectPesquisa
-                    options={
-                      opcoesServicos
-                    }
-                    value={
-                      opcaoServicoSelecionada
-                    }
-                    onChange={
-                      selecionarServico
-                    }
-                    placeholder="Selecione um serviço fixo..."
-                  />
+                  <div ref={seletorServicoRef}>
+                    <SelectPesquisa
+                      options={
+                        opcoesServicos
+                      }
+                      value={
+                        opcaoServicoSelecionada
+                      }
+                      onChange={
+                        selecionarServico
+                      }
+                      placeholder="Selecione um serviço fixo..."
+                      onMenuOpen={
+                        posicionarListaServicos
+                      }
+                      menuPlacement={
+                        posicaoListaServicos.placement
+                      }
+                      maxMenuHeight={
+                        posicaoListaServicos.maxHeight
+                      }
+                      minMenuHeight={
+                        posicaoListaServicos.maxHeight
+                      }
+                      menuShouldScrollIntoView={false}
+                    />
+                  </div>
                 ) : (
                   <input
                     type="text"
