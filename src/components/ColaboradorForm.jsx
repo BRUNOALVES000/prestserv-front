@@ -115,7 +115,6 @@ export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = 
 
   const acessoSistema = watch("acesso_sistema");
 
-  // Normalização dos dados do backend para o form // não normaliza mais
   // carregamento de dados do backend no formulário.
   useEffect(() => {
     if (defaultValues) {
@@ -135,8 +134,6 @@ export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = 
   async function handleFormSubmit(dados) {
     try {
       setErroServidor(null);
-      // TESTE: Testar comportamento nativo equivalente ao .trim()
-      // em desenvolvimento sqlite e para produção postgreSQL
       const payload = {
         nome: dados.nome?.trim(),
         documento: somenteDigitos(dados.documento),
