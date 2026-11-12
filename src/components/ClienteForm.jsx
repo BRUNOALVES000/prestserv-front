@@ -396,7 +396,7 @@ export default function ClienteForm({
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-semibold text-sm text-gray-700">Endereço {index + 1}</span>
 
-                  {/* Remover somente se for endereço novo */}
+                  {/* A lixeira remove qualquer endereço quando há dois ou mais; com um só, fica desabilitada */}
                   {/* className="text-xs text-red-500 hover:underline"> */}
                   {/* {enderecos.length > 1 && ( */}
                   {/* onClick={() => removerEndereco(index)} */}
