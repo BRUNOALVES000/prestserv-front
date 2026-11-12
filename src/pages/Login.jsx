@@ -108,7 +108,7 @@ export default function Login() {
               onChange={(e) => setUsername(e.target.value)}
               autoComplete="username"
               className="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
-              placeholder="Técnico_João"
+              placeholder="joao.tecnico@example.com"
               required
             />
           </div>
