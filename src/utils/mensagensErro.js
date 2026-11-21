@@ -1,3 +1,17 @@
+const MENSAGEM_PADRAO = "Não foi possível concluir a operação.";
+
+/*
+ * Diz se o corpo da resposta é um objeto JSON comum, e não uma lista,
+ * um texto ou um Blob.
+ */
+function ehObjetoComum(valor) {
+  return (
+    valor !== null &&
+    typeof valor === "object" &&
+    Object.getPrototypeOf(valor) === Object.prototype
+  );
+}
+
 /*
  * Monta a mensagem exibida ao usuário a partir do erro de uma chamada à
  * API. Os rótulos trocam o nome do campo pelo nome usado na tela, como em
@@ -5,7 +19,7 @@
  */
 export function obterMensagemErro(
   error,
-  mensagemPadrao = "Não foi possível concluir a operação.",
+  mensagemPadrao = MENSAGEM_PADRAO,
   rotulosCampos = {},
 ) {
   /*
@@ -23,12 +37,7 @@ export function obterMensagemErro(
   const resposta = error?.response;
   const dados = resposta?.data;
 
-  const objetoComum =
-    dados !== null &&
-    typeof dados === "object" &&
-    Object.getPrototypeOf(dados) === Object.prototype;
-
-  if (objetoComum) {
+  if (ehObjetoComum(dados)) {
     /*
      * O detail vem em texto ou, nos erros da validação, como o do login,
      * numa lista.
@@ -103,6 +112,68 @@ export function obterMensagemErro(
   }
 
   return mensagemPadrao;
+}
+
+/*
+ * Lista os erros de um corpo de validação, um item por mensagem, com o
+ * rótulo do campo como título. Os erros de um item de uma lista, como um
+ * endereço, levam também a posição dele, como em "Endereço 2 - CEP".
+ */
+function listarErrosCampos(dados, rotulosCampos, prefixo = "") {
+  return Object.entries(dados).flatMap(([campo, valor]) => {
+    const rotulo = rotulosCampos[campo] || campo;
+    const titulo = prefixo ? `${prefixo} - ${rotulo}` : rotulo;
+
+    if (Array.isArray(valor)) {
+      return valor.flatMap((item, indice) =>
+        typeof item === "object" && item !== null
+          ? listarErrosCampos(item, rotulosCampos, `${titulo} ${indice + 1}`)
+          : [{ titulo, msg: item }],
+      );
+    }
+
+    if (typeof valor === "object" && valor !== null) {
+      return listarErrosCampos(valor, rotulosCampos, titulo);
+    }
+
+    return [{ titulo, msg: String(valor) }];
+  });
+}
+
+/*
+ * Monta a lista de erros da caixa dos formulários de cliente e de
+ * colaborador. O título de cada item fica vazio quando a mensagem não é
+ * de um campo. Um erro 500 nunca mostra o corpo da resposta, e uma lista
+ * simples de textos vira um item por texto. Nos demais casos, como a
+ * falta de conexão ou uma página HTML, vale a mensagem de obterMensagemErro.
+ */
+export function listarErrosFormulario(error, rotulosCampos = {}) {
+  const resposta = error?.response;
+  const dados = resposta?.data;
+
+  if (resposta?.status >= 500) {
+    return [{ titulo: null, msg: MENSAGEM_PADRAO }];
+  }
+
+  if (ehObjetoComum(dados)) {
+    const erros = listarErrosCampos(dados, rotulosCampos);
+
+    if (erros.length > 0) {
+      return erros;
+    }
+  }
+
+  if (Array.isArray(dados)) {
+    const erros = dados
+      .filter((item) => typeof item === "string" && item.trim() !== "")
+      .map((msg) => ({ titulo: null, msg }));
+
+    if (erros.length > 0) {
+      return erros;
+    }
+  }
+
+  return [{ titulo: null, msg: obterMensagemErro(error) }];
 }
 
 /*

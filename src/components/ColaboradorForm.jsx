@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, Link } from "react-router-dom";
 
 import { cpf } from "cpf-cnpj-validator";
 import validator from "validator";
 import { isValidPhoneNumber } from "libphonenumber-js";
+
+import { listarErrosFormulario } from "../utils/mensagensErro";
 
 const somenteDigitos = (v) => (v ?? "").replace(/\D/g, "");
 
@@ -16,40 +18,6 @@ function normalizarTextoComparacao(valor) {
     .toUpperCase();
 }
 
-function extrairErros(erro) {
-  if (!erro) return [];
-  if (typeof erro === "string") return [{ titulo: "Erro", msg: erro }];
-
-  const listaErros = [];
-
-  function processarObjeto(obj, prefixo = "") {
-    Object.entries(obj).forEach(([campo, valor]) => {
-      const titulo = mapaCampos[campo] || campo;
-      const tituloFinal = prefixo ? `${prefixo} - ${titulo}` : titulo;
-
-      if (Array.isArray(valor)) {
-        valor.forEach((item, index) => {
-          if (typeof item === "object" && item !== null) {
-            processarObjeto(item, `${tituloFinal} ${index + 1}`);
-          } else {
-            listaErros.push({titulo: tituloFinal, msg: item});
-          }
-        });
-      } else if (typeof valor === "object" && valor !== null) {
-        processarObjeto(valor, tituloFinal);
-      } else {
-        listaErros.push({ titulo: tituloFinal, msg: String(valor) });
-      }
-    });
-  }
-
-  if (typeof erro == "object") {
-    processarObjeto(erro);
-    return listaErros.length > 0 ? listaErros : [{ titulo: "Erro", msg: "Erro desconhecido." }];
-  }
-
-  return [{ titulo: "Erro", msg: "Ocorreu um erro inesperado." }];
-}
 const mapaCampos = {
   detail: "Mensagem do Sistema",
   non_field_errors: "Atenção",
@@ -81,6 +49,20 @@ const ufs = [
 export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = false }) {
   const navigate = useNavigate();
   const [erroServidor, setErroServidor] = useState(null);
+  const caixaErroRef = useRef(null);
+
+  /*
+   * Quem enviou do fim do formulário não veria a caixa de erro no topo.
+   * Com "nearest", a página só rola quando a caixa está fora da tela.
+   */
+  useEffect(() => {
+    if (erroServidor) {
+      caixaErroRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+    }
+  }, [erroServidor]);
 
   const {
     register,
@@ -160,17 +142,11 @@ export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = 
     } catch (error) {
       console.error("Erro ao salvar colaborador:", error);
 
-      if (error?.response?.data) {
-        setErroServidor(error.response.data);
-      } else if (error?.message){
-        setErroServidor(error.message);
-      } else {
-        setErroServidor("Erro inesperado ao salvar colaborador.");
-      }
+      setErroServidor(listarErrosFormulario(error, mapaCampos));
     }
   }
 
-  const mensagensErro = extrairErros(erroServidor);
+  const mensagensErro = erroServidor ?? [];
 
   const msgCep = errors.endereco?.cep?.message;
   const msgLogradouro = errors.endereco?.logradouro?.message;
@@ -191,7 +167,10 @@ export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = 
 
       {/* Erros do servidor */}
       {mensagensErro.length > 0 && (
-        <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-md shadow-sm mb-6">
+        <div
+          ref={caixaErroRef}
+          className="bg-red-50 border-l-4 border-red-500 p-4 rounded-md shadow-sm mb-6 scroll-mt-4"
+        >
           <div className="flex items-start">
 
             <div className="flex-shrink-0">
@@ -208,7 +187,8 @@ export default function ColaboradorForm({ onSubmit, defaultValues, modoEdicao = 
               <ul className="mt-2 text-sm text-red-700 list-disc list-inside space-y-1">
                 {mensagensErro.map((item, i) => (
                   <li key={i}>
-                    <strong>{item.titulo}:</strong> {item.msg}
+                    {item.titulo && <strong>{item.titulo}: </strong>}
+                    {item.msg}
                   </li>
                 ))}
               </ul>
