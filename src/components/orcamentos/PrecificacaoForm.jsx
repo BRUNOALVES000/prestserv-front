@@ -22,6 +22,7 @@ import {
 } from "../../constants/servicos";
 
 import { formatarEnderecoExecucao } from "../../utils/formatacao";
+import { obterMensagemFalhaGeral } from "../../utils/mensagensErro";
 
 
 const UNIDADE_MEDIDA_PRECIFICACAO_LABEL = {
@@ -1072,7 +1073,12 @@ export default function PrecificacaoForm({
       );
 
 
-      if (
+      const falhaGeral =
+        obterMensagemFalhaGeral(error);
+
+      if (falhaGeral) {
+        setErroServidor(falhaGeral);
+      } else if (
         error?.response?.data
       ) {
         setErroServidor(

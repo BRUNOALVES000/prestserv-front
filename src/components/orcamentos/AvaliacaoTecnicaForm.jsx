@@ -14,7 +14,10 @@ import ModalAvaliacaoTecnica
 import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
-import { ehNaoEncontrado } from "../../utils/mensagensErro";
+import {
+  ehNaoEncontrado,
+  obterMensagemFalhaGeral,
+} from "../../utils/mensagensErro";
 import { formatarData, formatarEnderecoExecucao } from "../../utils/formatacao";
 import { MENSAGEM_ORCAMENTO_FORA_DO_ACESSO } from "../../constants/orcamentos";
 
@@ -447,8 +450,13 @@ export default function AvaliacaoTecnicaForm({
       );
 
 
+      const falhaGeral =
+        obterMensagemFalhaGeral(error);
+
       if (ehNaoEncontrado(error)) {
         setErroServidor(MENSAGEM_ORCAMENTO_FORA_DO_ACESSO);
+      } else if (falhaGeral) {
+        setErroServidor(falhaGeral);
       } else if (
         error?.response?.data
       ) {

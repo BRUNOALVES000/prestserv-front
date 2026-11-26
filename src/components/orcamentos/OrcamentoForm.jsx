@@ -45,6 +45,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import { PERMISSAO } from "../../constants/permissoes";
 import { temPermissao } from "../../utils/permissoes";
 import { formatarCep } from "../../utils/formatacao";
+import { obterMensagemFalhaGeral } from "../../utils/mensagensErro";
 
 
 const mapaCampos = {
@@ -1246,7 +1247,12 @@ export default function OrcamentoForm({
         error
       );
 
-      if (
+      const falhaGeral =
+        obterMensagemFalhaGeral(error);
+
+      if (falhaGeral) {
+        setErroServidor(falhaGeral);
+      } else if (
         error?.response?.data
       ) {
         setErroServidor(

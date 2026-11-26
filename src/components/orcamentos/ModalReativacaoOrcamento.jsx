@@ -4,6 +4,8 @@ import { buscarPreviaReativacao } from "../../api/orcamentos";
 
 import CaixaMensagem from "../comum/CaixaMensagem";
 
+import { obterMensagemFalhaGeral } from "../../utils/mensagensErro";
+
 import {
   STATUS_ORCAMENTO_LABEL,
   STATUS_ORCAMENTO_CLASSE,
@@ -91,6 +93,12 @@ const mapaCampos = {
 };
 
 function obterErroServidor(error) {
+  const falhaGeral = obterMensagemFalhaGeral(error);
+
+  if (falhaGeral) {
+    return falhaGeral;
+  }
+
   if (error?.response?.data) {
     return error.response.data;
   }

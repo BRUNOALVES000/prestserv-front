@@ -8,6 +8,7 @@ import { listarServicos } from "../../api/servicos";
 import ItemOrcamentoModal from "./ItemOrcamentoModal";
 import ModalConfirmacao from "../comum/ModalConfirmacao";
 import { formatarEnderecoExecucao } from "../../utils/formatacao";
+import { obterMensagemFalhaGeral } from "../../utils/mensagensErro";
 
 
 const TIPO_PRECO_LABEL = {
@@ -548,7 +549,12 @@ export default function DefinicaoTecnicaForm({
         error
       );
 
-      if (
+      const falhaGeral =
+        obterMensagemFalhaGeral(error);
+
+      if (falhaGeral) {
+        setErroServidor(falhaGeral);
+      } else if (
         error?.response?.data
       ) {
         setErroServidor(
