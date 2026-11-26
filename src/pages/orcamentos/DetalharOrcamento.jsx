@@ -909,6 +909,8 @@ export default function DetalharOrcamento() {
       );
     }
 
+    setSucessoAcao(resultado?.detail || null);
+
     return resultado;
   }
 
@@ -968,6 +970,8 @@ export default function DetalharOrcamento() {
         })
       );
     }
+
+    setSucessoAcao(resultado?.detail || null);
 
     return resultado;
   }
@@ -1056,6 +1060,8 @@ export default function DetalharOrcamento() {
         })
       );
     }
+
+    setSucessoAcao(resultado?.detail || null);
 
     return resultado;
   }

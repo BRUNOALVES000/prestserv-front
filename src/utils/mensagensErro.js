@@ -192,3 +192,31 @@ export function ehNaoEncontrado(error) {
 export function ehTempoEsgotado(error) {
   return error?.code === "ECONNABORTED";
 }
+
+/*
+ * Mensagem das falhas que não trazem erro de validação: sem resposta da
+ * API (falta de conexão ou tempo esgotado), erro 500 ou corpo que não é
+ * JSON (HTML, vazio, {} ou []). Nos demais casos devolve null, e a tela
+ * trata o erro como antes, inclusive os erros lançados pelo próprio código.
+ */
+export function obterMensagemFalhaGeral(error) {
+  const resposta = error?.response;
+
+  if (!resposta) {
+    return error?.isAxiosError && error?.request
+      ? "Não foi possível conectar ao servidor."
+      : null;
+  }
+
+  if (resposta.status >= 500) {
+    return MENSAGEM_PADRAO;
+  }
+
+  const dados = resposta.data;
+
+  const temConteudo = ehObjetoComum(dados)
+    ? Object.keys(dados).length > 0
+    : Array.isArray(dados) && dados.length > 0;
+
+  return temConteudo ? null : MENSAGEM_PADRAO;
+}
