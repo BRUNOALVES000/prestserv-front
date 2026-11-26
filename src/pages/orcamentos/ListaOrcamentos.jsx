@@ -461,6 +461,8 @@ export function ListaOrcamentos() {
     );
 
 
+    setMensagemSucesso(resultado?.detail || null);
+
     return resultado;
   }
 
@@ -498,6 +500,8 @@ export function ListaOrcamentos() {
         )
     );
 
+
+    setMensagemSucesso(resultado?.detail || null);
 
     return resultado;
   }

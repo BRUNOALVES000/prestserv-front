@@ -1062,7 +1062,8 @@ export default function PrecificacaoForm({
 
 
       navigate(
-        `/orcamentos/${idDestino}`
+        `/orcamentos/${idDestino}`,
+        { state: { mensagemSucesso: resultado?.detail } }
       );
     } catch (error) {
       console.error(

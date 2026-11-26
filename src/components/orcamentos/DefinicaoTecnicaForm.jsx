@@ -539,7 +539,8 @@ export default function DefinicaoTecnicaForm({
       }
 
       navigate(
-        `/orcamentos/${idDestino}`
+        `/orcamentos/${idDestino}`,
+        { state: { mensagemSucesso: resultado?.detail } }
       );
     } catch (error) {
       console.error(
